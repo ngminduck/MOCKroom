@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, CheckCircle2, CircleHelp, MessageSquareText, X } from "lucide-react";
+import { Check, CheckCircle2, CircleHelp, Flag, MessageSquareText, X } from "lucide-react";
 import type { Question, ReviewState, SelfGrade, UserAnswer } from "@/lib/types";
 import { QUESTION_TYPE_LABELS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
@@ -12,6 +12,7 @@ interface ReviewQuestionCardProps {
   answer: UserAnswer | undefined;
   review: ReviewState;
   autoGraded: boolean;
+  flagged?: boolean;
   readOnly?: boolean;
   onGrade?: (grade: SelfGrade) => void;
   onExplanation?: (text: string) => void;
@@ -39,6 +40,7 @@ export function ReviewQuestionCard({
   answer,
   review,
   autoGraded,
+  flagged = false,
   readOnly,
   onGrade,
   onExplanation,
@@ -68,13 +70,21 @@ export function ReviewQuestionCard({
           <span>Passage question</span>
           <strong>{QUESTION_TYPE_LABELS[question.type]}</strong>
         </div>
-        <span className={cn(styles.statusBadge, styles[`badge_${status}`])}>
-          {status === "correct" && <CheckCircle2 size={13} />}
-          {status === "incorrect" && <X size={13} />}
-          {status === "unanswered" && <CircleHelp size={13} />}
-          {status === "ungraded" && <MessageSquareText size={13} />}
-          {statusLabel}
-        </span>
+        <div className={styles.reviewBadges}>
+          {flagged && (
+            <span className={styles.flaggedBadge}>
+              <Flag size={11} fill="currentColor" />
+              Flagged
+            </span>
+          )}
+          <span className={cn(styles.statusBadge, styles[`badge_${status}`])}>
+            {status === "correct" && <CheckCircle2 size={13} />}
+            {status === "incorrect" && <X size={13} />}
+            {status === "unanswered" && <CircleHelp size={13} />}
+            {status === "ungraded" && <MessageSquareText size={13} />}
+            {statusLabel}
+          </span>
+        </div>
       </div>
 
       <p className={styles.reviewPrompt}>{question.prompt}</p>

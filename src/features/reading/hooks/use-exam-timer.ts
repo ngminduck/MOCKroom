@@ -1,15 +1,27 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { TimerMode } from "@/lib/types";
 
 interface UseExamTimerOptions {
   startedAt: number | null;
   durationSeconds: number;
+  timerMode: TimerMode;
+  isPaused: boolean;
+  accumulatedElapsedSeconds: number;
   active: boolean;
   onExpire: () => void;
 }
 
-export function useExamTimer({ startedAt, durationSeconds, active, onExpire }: UseExamTimerOptions) {
+export function useExamTimer({
+  startedAt,
+  durationSeconds,
+  timerMode,
+  isPaused,
+  accumulatedElapsedSeconds,
+  active,
+  onExpire,
+}: UseExamTimerOptions) {
   const [now, setNow] = useState(() => Date.now());
   const expiredRef = useRef(false);
   const onExpireRef = useRef(onExpire);
@@ -18,8 +30,10 @@ export function useExamTimer({ startedAt, durationSeconds, active, onExpire }: U
     onExpireRef.current = onExpire;
   }, [onExpire]);
 
+  const ticking = active && !isPaused && Boolean(startedAt);
+
   useEffect(() => {
-    if (!active) return;
+    if (!ticking) return;
     const tick = () => {
       const current = Date.now();
       setNow((previous) =>
@@ -29,7 +43,7 @@ export function useExamTimer({ startedAt, durationSeconds, active, onExpire }: U
     tick();
     const timer = window.setInterval(tick, 500);
     return () => window.clearInterval(timer);
-  }, [active]);
+  }, [ticking]);
 
   useEffect(() => {
     const onVisibility = () => setNow(Date.now());
@@ -37,11 +51,14 @@ export function useExamTimer({ startedAt, durationSeconds, active, onExpire }: U
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, []);
 
-  const endAt = startedAt ? startedAt + durationSeconds * 1000 : null;
-  const remaining = endAt ? Math.max(0, Math.ceil((endAt - now) / 1000)) : durationSeconds;
+  const liveDelta =
+    startedAt && !isPaused ? Math.max(0, Math.floor((now - startedAt) / 1000)) : 0;
+  const elapsed = accumulatedElapsedSeconds + liveDelta;
+  const isUntimed = timerMode === "untimed" || durationSeconds <= 0;
+  const remaining = isUntimed ? elapsed : Math.max(0, durationSeconds - elapsed);
 
   useEffect(() => {
-    if (!active || !startedAt) return;
+    if (!active || isPaused || isUntimed || !startedAt) return;
     if (remaining > 0) {
       expiredRef.current = false;
       return;
@@ -50,11 +67,13 @@ export function useExamTimer({ startedAt, durationSeconds, active, onExpire }: U
       expiredRef.current = true;
       onExpireRef.current();
     }
-  }, [active, remaining, startedAt]);
+  }, [active, isPaused, isUntimed, remaining, startedAt]);
 
   return {
     remaining,
-    isWarning: remaining <= 5 * 60,
-    isCritical: remaining < 60,
+    elapsed,
+    isUntimed,
+    isWarning: !isUntimed && remaining <= 5 * 60,
+    isCritical: !isUntimed && remaining < 60,
   };
 }

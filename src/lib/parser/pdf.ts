@@ -12,12 +12,20 @@ import {
 
 export interface ParsePdfOptions {
   onStageChange?: (stage: "parsing" | "ocr") => void;
+  onProgress?: (detail: string) => void;
+  signal?: AbortSignal;
 }
 
 const RAW_PDF_OCR_MAX_BYTES = 10 * 1024 * 1024;
 const RAW_PDF_OCR_MAX_PAGES = 20;
 const OCR_IMAGE_BATCH_SIZE = 6;
 const MAX_OCR_PAGES = 48;
+
+function throwIfAborted(signal?: AbortSignal) {
+  if (signal?.aborted) {
+    throw new DOMException("Upload cancelled.", "AbortError");
+  }
+}
 
 async function renderPageToJpegBlob(page: PDFPageProxy): Promise<Blob> {
   const baseViewport = page.getViewport({ scale: 1 });
@@ -44,10 +52,12 @@ async function renderPageToJpegBlob(page: PDFPageProxy): Promise<Blob> {
   return blob;
 }
 
-async function callOcrWithFormData(formData: FormData): Promise<string> {
+async function callOcrWithFormData(formData: FormData, signal?: AbortSignal): Promise<string> {
+  throwIfAborted(signal);
   const response = await fetch("/api/pdf/ocr", {
     method: "POST",
     body: formData,
+    signal,
   });
 
   const payload = (await response.json().catch(() => ({}))) as {
@@ -71,7 +81,9 @@ export async function ocrSpecificPages(
   pageNumbers: number[],
   dependencies: {
     renderPage?: (page: PDFPageProxy) => Promise<Blob>;
-    callOcr?: (formData: FormData) => Promise<string>;
+    callOcr?: (formData: FormData, signal?: AbortSignal) => Promise<string>;
+    signal?: AbortSignal;
+    onProgress?: (detail: string) => void;
   } = {},
 ): Promise<{ texts: Map<number, string>; coveredPages: Set<number> }> {
   const renderPage = dependencies.renderPage ?? renderPageToJpegBlob;
@@ -84,7 +96,11 @@ export async function ocrSpecificPages(
   const coveredPages = new Set<number>();
 
   // OCR each sparse page separately so its text cannot be attributed to the wrong page.
-  for (const pageNum of limited) {
+  for (let index = 0; index < limited.length; index += 1) {
+    const pageNum = limited[index]!;
+    throwIfAborted(dependencies.signal);
+    dependencies.onProgress?.(`Recognizing page ${pageNum} (${index + 1}/${limited.length})...`);
+
     const formData = new FormData();
     formData.append("pageStart", String(pageNum));
     formData.append("totalPages", String(doc.numPages));
@@ -92,17 +108,22 @@ export async function ocrSpecificPages(
     try {
       const page = await doc.getPage(pageNum);
       const blob = await renderPage(page);
+      throwIfAborted(dependencies.signal);
       formData.append(
         "images",
         new File([blob], `page-${pageNum}.jpg`, { type: "image/jpeg" }),
       );
 
-      const text = await callOcr(formData);
+      const text = await callOcr(formData, dependencies.signal);
       if (text) {
         texts.set(pageNum, text);
         coveredPages.add(pageNum);
       }
     } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") throw error;
+      if (dependencies.signal?.aborted) {
+        throw new DOMException("Upload cancelled.", "AbortError");
+      }
       const status =
         typeof error === "object" && error !== null && "status" in error
           ? (error as { status?: unknown }).status
@@ -115,17 +136,23 @@ export async function ocrSpecificPages(
   return { texts, coveredPages };
 }
 
-async function ocrViaRenderedBatches(doc: PDFDocumentProxy): Promise<string> {
+async function ocrViaRenderedBatches(
+  doc: PDFDocumentProxy,
+  options?: { signal?: AbortSignal; onProgress?: (detail: string) => void },
+): Promise<string> {
   const pageLimit = Math.min(doc.numPages, MAX_OCR_PAGES);
   const pageTexts: string[] = [];
 
   for (let start = 1; start <= pageLimit; start += OCR_IMAGE_BATCH_SIZE) {
+    throwIfAborted(options?.signal);
     const end = Math.min(pageLimit, start + OCR_IMAGE_BATCH_SIZE - 1);
+    options?.onProgress?.(`Recognizing pages ${start}–${end} of ${pageLimit}...`);
     const formData = new FormData();
     formData.append("pageStart", String(start));
     formData.append("totalPages", String(doc.numPages));
 
     for (let pageNum = start; pageNum <= end; pageNum += 1) {
+      throwIfAborted(options?.signal);
       const page = await doc.getPage(pageNum);
       const blob = await renderPageToJpegBlob(page);
       formData.append(
@@ -134,7 +161,7 @@ async function ocrViaRenderedBatches(doc: PDFDocumentProxy): Promise<string> {
       );
     }
 
-    const batchText = await callOcrWithFormData(formData);
+    const batchText = await callOcrWithFormData(formData, options?.signal);
     if (batchText) {
       pageTexts.push(batchText);
     }
@@ -182,6 +209,7 @@ export async function parsePdf(
     const pages: PdfPageInput[] = [];
 
     for (let pageNum = 1; pageNum <= doc.numPages; pageNum += 1) {
+      throwIfAborted(options?.signal);
       const page = await doc.getPage(pageNum);
       const viewport = page.getViewport({ scale: 1 });
       const textContent = await page.getTextContent();
@@ -229,7 +257,10 @@ export async function parsePdf(
       if (sparsePages.length > 0 && sparsePages.length < doc.numPages) {
         try {
           options?.onStageChange?.("ocr");
-          const { texts: ocrMap, coveredPages } = await ocrSpecificPages(doc, sparsePages);
+          const { texts: ocrMap, coveredPages } = await ocrSpecificPages(doc, sparsePages, {
+            signal: options?.signal,
+            onProgress: options?.onProgress,
+          });
           let recoveredChars = 0;
           const mergedText = mergeCrossPageParagraphs(
             layoutPages.map((page) => {
@@ -253,7 +284,11 @@ export async function parsePdf(
                   : undefined,
             };
           }
-        } catch {
+        } catch (cause) {
+          if (cause instanceof DOMException && cause.name === "AbortError") throw cause;
+          if (options?.signal?.aborted) {
+            throw new DOMException("Upload cancelled.", "AbortError");
+          }
           // If partial-page OCR fails (e.g., transient error), return extracted text pages.
         }
       }
@@ -266,26 +301,37 @@ export async function parsePdf(
 
     // Scanned or image-only PDF: fall back to server OCR
     options?.onStageChange?.("ocr");
+    options?.onProgress?.(`Recognizing ${Math.min(doc.numPages, MAX_OCR_PAGES)} scanned pages...`);
 
     let ocrRawText = "";
     if (file.size <= RAW_PDF_OCR_MAX_BYTES && doc.numPages <= RAW_PDF_OCR_MAX_PAGES) {
       try {
         const formData = new FormData();
         formData.append("file", file);
-        ocrRawText = await callOcrWithFormData(formData);
+        ocrRawText = await callOcrWithFormData(formData, options?.signal);
       } catch (cause) {
+        if (cause instanceof DOMException && cause.name === "AbortError") throw cause;
+        if (options?.signal?.aborted) {
+          throw new DOMException("Upload cancelled.", "AbortError");
+        }
         const status =
           typeof cause === "object" && cause !== null && "status" in cause
             ? (cause as { status?: number }).status
             : undefined;
         if (status === 413) {
-          ocrRawText = await ocrViaRenderedBatches(doc);
+          ocrRawText = await ocrViaRenderedBatches(doc, {
+            signal: options?.signal,
+            onProgress: options?.onProgress,
+          });
         } else {
           throw cause;
         }
       }
     } else {
-      ocrRawText = await ocrViaRenderedBatches(doc);
+      ocrRawText = await ocrViaRenderedBatches(doc, {
+        signal: options?.signal,
+        onProgress: options?.onProgress,
+      });
     }
 
     const normalizedOcr = normalizeDocumentText(ocrRawText);

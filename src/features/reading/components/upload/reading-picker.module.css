@@ -500,6 +500,196 @@
   color: var(--muted-light);
 }
 
+.editHeaderRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.titleField {
+  display: flex;
+  flex: 1 1 240px;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.titleField span {
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.titleField input {
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.titleField input:focus {
+  border-color: var(--blue);
+  outline: 2px solid var(--blue-soft);
+}
+
+.pasteBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 12px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 8px;
+  background: var(--canvas-subtle);
+}
+
+.pasteBox label {
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pasteBox textarea {
+  width: 100%;
+  min-height: 76px;
+  resize: vertical;
+  padding: 8px 10px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.pasteBox textarea:focus {
+  border-color: var(--blue);
+  outline: 2px solid var(--blue-soft);
+}
+
+.pasteActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pasteFeedback {
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pasteFeedbackError {
+  color: var(--red);
+}
+
+.answerInput {
+  width: 100%;
+  max-width: 240px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 5px;
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 12.5px;
+}
+
+.answerInput:focus {
+  border-color: var(--blue);
+  outline: 2px solid var(--blue-soft);
+}
+
+.cancelInlineBtn {
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.cancelInlineBtn:hover {
+  border-color: var(--navy);
+  background: var(--canvas-subtle);
+}
+
+/* Timer selector in footer -------------------------------------------- */
+.timerControls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 8px;
+  background: var(--canvas-subtle);
+}
+
+.timerTab {
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.timerTab:hover {
+  color: var(--ink);
+}
+
+.timerTabActive {
+  background: #ffffff;
+  color: var(--navy-deep);
+  box-shadow: 0 1px 2px rgba(20, 24, 31, 0.08);
+}
+
+.customMinWrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.customMinInput {
+  width: 56px;
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 5px;
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.customMinInput:focus {
+  border-color: var(--blue);
+  outline: 2px solid var(--blue-soft);
+}
+
 /* Footer --------------------------------------------------------------- */
 .footerBar {
   display: flex;
@@ -514,7 +704,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 18px;
+  gap: 14px;
 }
 
 .summaryItem {
@@ -534,6 +724,7 @@
   font-family: var(--font-display);
   font-size: 18px;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }
 
 .footerActions {

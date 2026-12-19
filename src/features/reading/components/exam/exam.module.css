@@ -1940,3 +1940,1172 @@
     display: none;
   }
 }
+
+/* Milestone 4: Timer cluster, settings popup, flags, step nav, highlight edit & contrast presets */
+
+.timerCluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.timerPaused strong {
+  opacity: 0.72;
+}
+
+.pauseButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: var(--navy-deep);
+  transition:
+    border-color 140ms ease,
+    background 140ms ease,
+    color 140ms ease;
+}
+
+.pauseButton:hover {
+  border-color: var(--navy);
+  background: var(--blue-soft);
+}
+
+.settingsWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.settingsHeaderButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    border-color 140ms ease,
+    background 140ms ease,
+    color 140ms ease;
+}
+
+.settingsHeaderButton:hover {
+  border-color: var(--blue-line);
+  background: var(--blue-soft);
+  color: var(--navy-deep);
+}
+
+.examHeaderCritical .settingsHeaderButton {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.examHeaderCritical .settingsHeaderButton:hover,
+.examHeaderCritical .settingsHeaderButton.notesHeaderButtonActive {
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.26);
+  color: #ffffff;
+}
+
+.examHeaderCritical .pauseButton {
+  border-color: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.settingsPopover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 60;
+  width: 292px;
+  padding: 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: var(--shadow-lg);
+  color: var(--ink);
+  text-align: left;
+}
+
+.settingsHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--line);
+}
+
+.settingsHead strong {
+  color: var(--navy-deep);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.settingsHead button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.settingsHead button:hover {
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+
+.settingsSection {
+  margin-bottom: 12px;
+}
+
+.settingsLabel {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.segmentedGroup {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-muted);
+}
+
+.segmentedBtn {
+  height: 30px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background 120ms ease,
+    color 120ms ease;
+}
+
+.segmentedBtn:hover {
+  color: var(--navy-deep);
+}
+
+.segmentedBtnActive {
+  background: var(--navy);
+  color: #fff;
+}
+
+.contrastList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.contrastBtn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 9px;
+  border: 1.5px solid var(--line);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.contrastBtn:hover {
+  border-color: var(--blue-line);
+}
+
+.contrastBtnActive {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 2px var(--blue-soft);
+}
+
+.contrastSwatch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 24px;
+  flex: 0 0 auto;
+  border-radius: 4px;
+  font-family: var(--font-passage);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.preview_light .contrastSwatch {
+  border: 1px solid #d0d5dd;
+  background: #ffffff;
+  color: #14181f;
+}
+
+.preview_dark .contrastSwatch {
+  border: 1px solid #3f4c5e;
+  background: #141b24;
+  color: #f1f5f9;
+}
+
+.preview_high_contrast_yellow .contrastSwatch {
+  border: 1px solid #f7e33e;
+  background: #000000;
+  color: #f7e33e;
+}
+
+.settingsFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.settingsFoot > span {
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.3;
+}
+
+.resetPrefsBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 8px;
+  flex: 0 0 auto;
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  background: #fff;
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.resetPrefsBtn:hover:not(:disabled) {
+  border-color: var(--navy);
+  background: var(--surface-muted);
+}
+
+.resetPrefsBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Flag button inside QuestionCard */
+
+.flagButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  margin-left: auto;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    border-color 120ms ease,
+    background 120ms ease,
+    color 120ms ease;
+}
+
+.flagButton:hover {
+  border-color: #e4c078;
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+.flagButtonActive {
+  border-color: #d99c26;
+  background: var(--amber-soft);
+  color: #7c4700;
+}
+
+/* QuestionNav flags + prev/next controls */
+
+.navButton {
+  position: relative;
+}
+
+.navButtonFlagged {
+  border-color: #d99c26;
+  box-shadow: inset 0 0 0 1px rgba(217, 156, 38, 0.35);
+}
+
+.navFlagDot {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+  background: #d97706;
+  color: #fff;
+}
+
+.navStepControls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  margin-left: 10px;
+  padding-left: 10px;
+  border-left: 1px solid #c4cbd3;
+}
+
+.navStepBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1.5px solid #8a96a4;
+  border-radius: 8px;
+  background: #fff;
+  color: #1f2937;
+  transition:
+    border-color 120ms ease,
+    background 120ms ease,
+    color 120ms ease;
+}
+
+.navStepBtn:hover:not(:disabled) {
+  border-color: var(--navy);
+  background: var(--blue-soft);
+  color: var(--navy-deep);
+}
+
+.navStepBtn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+/* Highlight edit toolbar & undo button */
+
+.highlightEditToolbar {
+  width: auto;
+  min-width: 220px;
+}
+
+.editColorActive {
+  box-shadow: 0 0 0 2px #0d2337, 0 0 0 3.5px #ffffff;
+}
+
+.toolbarDeleteBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 3px;
+  background: rgba(255, 110, 110, 0.18);
+  color: #ffd0d0;
+}
+
+.toolbarDeleteBtn:hover {
+  background: rgba(220, 38, 38, 0.65);
+  color: #fff;
+}
+
+.notesHeadActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.undoButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: auto !important;
+  height: 25px !important;
+  padding: 0 8px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 4px !important;
+  background: #fff !important;
+  color: var(--ink-soft) !important;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.undoButton:hover:not(:disabled) {
+  border-color: var(--blue-line) !important;
+  background: var(--blue-soft) !important;
+  color: var(--navy-deep) !important;
+}
+
+.undoButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.clearHighlights:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Ready modal timer mode selector */
+
+.readyTimerBox {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #fff;
+}
+
+.readyTimerLabel {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.readyTimerRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.readySegmented {
+  display: inline-grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-muted);
+}
+
+.readySegmentBtn {
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.readySegmentBtnActive {
+  background: var(--navy);
+  color: #fff;
+}
+
+.readyCustomInput {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.readyCustomInput input {
+  width: 66px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* Font scaling (Exam screen only) */
+
+.examPage[data-exam-font="large"] .passageContent {
+  font-size: 18.5px;
+  line-height: 1.76;
+}
+
+.examPage[data-exam-font="large"] .questionPrompt,
+.examPage[data-exam-font="large"] .promptWithInput {
+  font-size: 16px;
+}
+
+.examPage[data-exam-font="large"] .optionText,
+.examPage[data-exam-font="large"] .groupInstruction,
+.examPage[data-exam-font="large"] .textInput,
+.examPage[data-exam-font="large"] .select {
+  font-size: 14.5px;
+}
+
+.examPage[data-exam-font="xlarge"] .passageContent {
+  font-size: 21px;
+  line-height: 1.8;
+}
+
+.examPage[data-exam-font="xlarge"] .questionPrompt,
+.examPage[data-exam-font="xlarge"] .promptWithInput {
+  font-size: 18px;
+}
+
+.examPage[data-exam-font="xlarge"] .optionText,
+.examPage[data-exam-font="xlarge"] .groupInstruction,
+.examPage[data-exam-font="xlarge"] .textInput,
+.examPage[data-exam-font="xlarge"] .select {
+  font-size: 16px;
+}
+
+/* Dark contrast preset (Exam screen only) */
+
+.examPage[data-exam-contrast="dark"] {
+  background: #0d131a;
+  color: #e8eef5;
+}
+
+.examPage[data-exam-contrast="dark"] .examHeader:not(.examHeaderCritical) {
+  border-bottom-color: #273240;
+  background: #141c26;
+  color: #e8eef5;
+}
+
+.examPage[data-exam-contrast="dark"] .examHeader:not(.examHeaderCritical) .headerBrand {
+  border-right-color: #273240;
+  padding: 0 10px;
+  border-radius: 6px;
+  background: #f1f5f9;
+}
+
+.examPage[data-exam-contrast="dark"] .examHeader:not(.examHeaderCritical) .testIdentity,
+.examPage[data-exam-contrast="dark"] .examHeader:not(.examHeaderCritical) .testIdentity strong {
+  color: #cbd5e1;
+}
+
+.examPage[data-exam-contrast="dark"] .examHeader:not(.examHeaderCritical) .timer span {
+  color: #94a3b8;
+}
+
+.examPage[data-exam-contrast="dark"] .examHeader:not(.examHeaderCritical) .timer strong {
+  color: #f8fafc;
+}
+
+.examPage[data-exam-contrast="dark"] .examHeader:not(.examHeaderCritical) .timerWarning strong {
+  color: #fbbf24;
+}
+
+.examPage[data-exam-contrast="dark"] .examHeader:not(.examHeaderCritical) .timerCritical strong {
+  color: #f87171;
+}
+
+.examPage[data-exam-contrast="dark"] .examHeader:not(.examHeaderCritical) .notesHeaderButton,
+.examPage[data-exam-contrast="dark"] .examHeader:not(.examHeaderCritical) .settingsHeaderButton,
+.examPage[data-exam-contrast="dark"] .examHeader:not(.examHeaderCritical) .pauseButton {
+  border-color: #364556;
+  background: #1d2734;
+  color: #e2e8f0;
+}
+
+.examPage[data-exam-contrast="dark"] .examHeader:not(.examHeaderCritical) .notesHeaderButton:hover,
+.examPage[data-exam-contrast="dark"] .examHeader:not(.examHeaderCritical) .settingsHeaderButton:hover,
+.examPage[data-exam-contrast="dark"] .examHeader:not(.examHeaderCritical) .notesHeaderButtonActive,
+.examPage[data-exam-contrast="dark"] .examHeader:not(.examHeaderCritical) .pauseButton:hover {
+  border-color: #60a5fa;
+  background: #233347;
+  color: #ffffff;
+}
+
+.examPage[data-exam-contrast="dark"] .examLayout {
+  background: #273240;
+}
+
+.examPage[data-exam-contrast="dark"] .splitHandle {
+  border-color: #273240;
+  background: #141c26;
+}
+
+.examPage[data-exam-contrast="dark"] .splitThumb {
+  border-color: #3a4a5e;
+  background: #1f2a38;
+  color: #cbd5e1;
+}
+
+.examPage[data-exam-contrast="dark"] .passagePane,
+.examPage[data-exam-contrast="dark"] .passageScroll,
+.examPage[data-exam-contrast="dark"] .questionsPane {
+  background: #111820;
+  color: #e8eef5;
+}
+
+.examPage[data-exam-contrast="dark"] .questionsScroll {
+  background: #0d131a;
+}
+
+.examPage[data-exam-contrast="dark"] .passageContent,
+.examPage[data-exam-contrast="dark"] .passageContent p,
+.examPage[data-exam-contrast="dark"] .passageContent li {
+  color: #e2e8f0;
+}
+
+.examPage[data-exam-contrast="dark"] .passageContent h1,
+.examPage[data-exam-contrast="dark"] .passageContent h2,
+.examPage[data-exam-contrast="dark"] .passageContent h3,
+.examPage[data-exam-contrast="dark"] .passageContent h4,
+.examPage[data-exam-contrast="dark"] .passageContent :global(.passage-title),
+.examPage[data-exam-contrast="dark"] .passageContent :global(.passage-label) {
+  color: #f8fafc;
+}
+
+.examPage[data-exam-contrast="dark"] .passageContent :global(.passage-subtitle) {
+  color: #cbd5e1;
+}
+
+.examPage[data-exam-contrast="dark"] .passageContent th,
+.examPage[data-exam-contrast="dark"] .passageContent td {
+  border-color: #334155;
+}
+
+.examPage[data-exam-contrast="dark"] .passageContent th,
+.examPage[data-exam-contrast="dark"] .passageContent blockquote {
+  background: #1a2430;
+  color: #e2e8f0;
+}
+
+.examPage[data-exam-contrast="dark"] .passageContent :global(.highlight-yellow) {
+  background: #856b13;
+  color: #fffbe6;
+}
+
+.examPage[data-exam-contrast="dark"] .passageContent :global(.highlight-green) {
+  background: #1d5d43;
+  color: #e6fff3;
+}
+
+.examPage[data-exam-contrast="dark"] .passageContent :global(.highlight-pink) {
+  background: #7c2d4d;
+  color: #ffeaf2;
+}
+
+.examPage[data-exam-contrast="dark"] .passageEnd {
+  color: #94a3b8;
+}
+
+.examPage[data-exam-contrast="dark"] .passageEnd::before,
+.examPage[data-exam-contrast="dark"] .passageEnd::after {
+  background: #273240;
+}
+
+.examPage[data-exam-contrast="dark"] .groupHead,
+.examPage[data-exam-contrast="dark"] .questionCard {
+  border-color: #2c3847;
+  background: #161f2a;
+}
+
+.examPage[data-exam-contrast="dark"] .groupHead {
+  border-left-color: #60a5fa;
+}
+
+.examPage[data-exam-contrast="dark"] .groupRange > span,
+.examPage[data-exam-contrast="dark"] .questionPrompt,
+.examPage[data-exam-contrast="dark"] .promptWithInput {
+  color: #f1f5f9;
+}
+
+.examPage[data-exam-contrast="dark"] .groupRange em {
+  background: #1e3a5f;
+  color: #bfdbfe;
+}
+
+.examPage[data-exam-contrast="dark"] .groupInstruction,
+.examPage[data-exam-contrast="dark"] .optionReferenceRow,
+.examPage[data-exam-contrast="dark"] .optionText {
+  color: #cbd5e1;
+}
+
+.examPage[data-exam-contrast="dark"] .optionReference {
+  border-color: #2c3847;
+  background: #101720;
+}
+
+.examPage[data-exam-contrast="dark"] .optionReferenceTitle,
+.examPage[data-exam-contrast="dark"] .questionMeta,
+.examPage[data-exam-contrast="dark"] .answerHint {
+  color: #94a3b8;
+}
+
+.examPage[data-exam-contrast="dark"] .optionReferenceRow > span {
+  color: #93c5fd;
+}
+
+.examPage[data-exam-contrast="dark"] .questionCardActive {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.2);
+}
+
+.examPage[data-exam-contrast="dark"] .questionNumber {
+  border-color: #475569;
+  background: #1d2734;
+  color: #e2e8f0;
+}
+
+.examPage[data-exam-contrast="dark"] .questionNumberAnswered {
+  border-color: #3b82f6;
+  background: #2563eb;
+  color: #fff;
+}
+
+.examPage[data-exam-contrast="dark"] .option {
+  border-color: #2f3e4f;
+  background: #131b25;
+}
+
+.examPage[data-exam-contrast="dark"] .option:hover {
+  border-color: #60a5fa;
+  background: #1c2837;
+}
+
+.examPage[data-exam-contrast="dark"] .optionLetter {
+  border-color: #475569;
+  background: #1f2a38;
+  color: #e2e8f0;
+}
+
+.examPage[data-exam-contrast="dark"] .optionChecked {
+  border-color: #60a5fa;
+  background: #1d324d;
+}
+
+.examPage[data-exam-contrast="dark"] .textInput,
+.examPage[data-exam-contrast="dark"] .select {
+  border-color: #415164;
+  background: #0f1620;
+  color: #f8fafc;
+}
+
+.examPage[data-exam-contrast="dark"] .flagButton {
+  border-color: #364556;
+  background: #1d2734;
+  color: #cbd5e1;
+}
+
+.examPage[data-exam-contrast="dark"] .flagButtonActive {
+  border-color: #d99c26;
+  background: #422b06;
+  color: #fde68a;
+}
+
+.examPage[data-exam-contrast="dark"] .notesDrawer,
+.examPage[data-exam-contrast="dark"] .noteEditor,
+.examPage[data-exam-contrast="dark"] .settingsPopover {
+  border-color: #364556;
+  background: #161f2a;
+  color: #e8eef5;
+}
+
+.examPage[data-exam-contrast="dark"] .notesHead,
+.examPage[data-exam-contrast="dark"] .settingsHead,
+.examPage[data-exam-contrast="dark"] .settingsFoot {
+  border-color: #2c3847;
+}
+
+.examPage[data-exam-contrast="dark"] .notesHead strong,
+.examPage[data-exam-contrast="dark"] .noteEditorHead strong,
+.examPage[data-exam-contrast="dark"] .settingsHead strong {
+  color: #f8fafc;
+}
+
+.examPage[data-exam-contrast="dark"] .noteItemText,
+.examPage[data-exam-contrast="dark"] .settingsFoot > span,
+.examPage[data-exam-contrast="dark"] .settingsLabel {
+  color: #cbd5e1;
+}
+
+.examPage[data-exam-contrast="dark"] .noteItem:hover {
+  background: #1f2a38;
+}
+
+.examPage[data-exam-contrast="dark"] .noteEditor textarea {
+  border-color: #415164;
+  background: #0f1620;
+  color: #f8fafc;
+}
+
+.examPage[data-exam-contrast="dark"] .segmentedGroup {
+  border-color: #2c3847;
+  background: #0f1620;
+}
+
+.examPage[data-exam-contrast="dark"] .segmentedBtn {
+  color: #cbd5e1;
+}
+
+.examPage[data-exam-contrast="dark"] .segmentedBtnActive {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.examPage[data-exam-contrast="dark"] .contrastBtn {
+  border-color: #364556;
+  background: #1d2734;
+  color: #f1f5f9;
+}
+
+.examPage[data-exam-contrast="dark"] .questionNav {
+  border-top-color: #2c3847;
+  background: #141c26;
+}
+
+.examPage[data-exam-contrast="dark"] .navPartActive,
+.examPage[data-exam-contrast="dark"] .navPartInactive {
+  border-color: #3a4a5e;
+  background: #1a2430;
+  color: #e2e8f0;
+}
+
+.examPage[data-exam-contrast="dark"] .navPartTitle {
+  color: #f8fafc;
+}
+
+.examPage[data-exam-contrast="dark"] .navPartCount {
+  color: #cbd5e1;
+}
+
+.examPage[data-exam-contrast="dark"] .navButton,
+.examPage[data-exam-contrast="dark"] .navStepBtn {
+  border-color: #475569;
+  background: #1d2734;
+  color: #f1f5f9;
+}
+
+.examPage[data-exam-contrast="dark"] .navButtonDone {
+  border-color: #3b82f6;
+  background: #2563eb;
+  color: #fff;
+}
+
+.examPage[data-exam-contrast="dark"] .navStepControls {
+  border-left-color: #364556;
+}
+
+.examPage[data-exam-contrast="dark"] .clearHighlights,
+.examPage[data-exam-contrast="dark"] .undoButton,
+.examPage[data-exam-contrast="dark"] .resetPrefsBtn,
+.examPage[data-exam-contrast="dark"] .noteCancel {
+  border-color: #415164 !important;
+  background: #1d2734 !important;
+  color: #e2e8f0 !important;
+}
+
+/* Yellow on Black high-contrast preset (Exam screen only) */
+
+.examPage[data-exam-contrast="high_contrast_yellow"] {
+  background: #000000;
+  color: #f7e33e;
+}
+
+.examPage[data-exam-contrast="high_contrast_yellow"] .examHeader:not(.examHeaderCritical) {
+  border-bottom-color: #f7e33e;
+  background: #000000;
+  color: #f7e33e;
+}
+
+.examPage[data-exam-contrast="high_contrast_yellow"] .examHeader:not(.examHeaderCritical) .headerBrand {
+  border-right-color: #f7e33e;
+  padding: 0 10px;
+  border-radius: 6px;
+  background: #f7e33e;
+}
+
+.examPage[data-exam-contrast="high_contrast_yellow"] .examHeader:not(.examHeaderCritical) .testIdentity,
+.examPage[data-exam-contrast="high_contrast_yellow"] .examHeader:not(.examHeaderCritical) .testIdentity strong,
+.examPage[data-exam-contrast="high_contrast_yellow"] .examHeader:not(.examHeaderCritical) .timer span,
+.examPage[data-exam-contrast="high_contrast_yellow"] .examHeader:not(.examHeaderCritical) .timer strong {
+  color: #f7e33e;
+}
+
+.examPage[data-exam-contrast="high_contrast_yellow"] .examHeader:not(.examHeaderCritical) .notesHeaderButton,
+.examPage[data-exam-contrast="high_contrast_yellow"] .examHeader:not(.examHeaderCritical) .settingsHeaderButton,
+.examPage[data-exam-contrast="high_contrast_yellow"] .examHeader:not(.examHeaderCritical) .pauseButton {
+  border-color: #f7e33e;
+  background: #000000;
+  color: #f7e33e;
+}
+
+.examPage[data-exam-contrast="high_contrast_yellow"] .examHeader:not(.examHeaderCritical) .notesHeaderButton:hover,
+.examPage[data-exam-contrast="high_contrast_yellow"] .examHeader:not(.examHeaderCritical) .settingsHeaderButton:hover,
+.examPage[data-exam-contrast="high_contrast_yellow"] .examHeader:not(.examHeaderCritical) .notesHeaderButtonActive,
+.examPage[data-exam-contrast="high_contrast_yellow"] .examHeader:not(.examHeaderCritical) .pauseButton:hover {
+  background: #f7e33e;
+  color: #000000;
+}
+
+.examPage[data-exam-contrast="high_contrast_yellow"] .examLayout {
+  background: #f7e33e;
+}
+
+.examPage[data-exam-contrast="high_contrast_yellow"] .splitHandle {
+  border-color: #f7e33e;
+  background: #000000;
+}
+
+.examPage[data-exam-contrast="high_contrast_yellow"] .splitThumb {
+  border-color: #f7e33e;
+  background: #000000;
+  color: #f7e33e;
+}
+
+.examPage[data-exam-contrast="high_contrast_yellow"] .passagePane,
+.examPage[data-exam-contrast="high_contrast_yellow"] .passageScroll,
+.examPage[data-exam-contrast="high_contrast_yellow"] .questionsPane,
+.examPage[data-exam-contrast="high_contrast_yellow"] .questionsScroll {
+  background: #000000;
+  color: #f7e33e;
+}
+
+.examPage[data-exam-contrast="high_contrast_yellow"] .passageContent,
+.examPage[data-exam-contrast="high_contrast_yellow"] .passageContent p,
+.examPage[data-exam-contrast="high_contrast_yellow"] .passageContent li,
+.examPage[data-exam-contrast="high_contrast_yellow"] .passageContent h1,
+.examPage[data-exam-contrast="high_contrast_yellow"] .passageContent h2,
+.examPage[data-exam-contrast="high_contrast_yellow"] .passageContent h3,
+.examPage[data-exam-contrast="high_contrast_yellow"] .passageContent h4,
+.examPage[data-exam-contrast="high_contrast_yellow"] .passageContent :global(.passage-title),
+.examPage[data-exam-contrast="high_contrast_yellow"] .passageContent :global(.passage-subtitle),
+.examPage[data-exam-contrast="high_contrast_yellow"] .passageContent :global(.passage-label) {
+  color: #f7e33e;
+}
+
+.examPage[data-exam-contrast="high_contrast_yellow"] .passageContent th,
+.examPage[data-exam-contrast="high_contrast_yellow"] .passageContent td {
+  border-color: #f7e33e;
+  background: #000000;
+  color: #f7e33e;
+}
+
+.examPage[data-exam-contrast="high_contrast_yellow"] .passageContent blockquote {
+  border-left-color: #f7e33e;
+  background: #141400;
+  color: #f7e33e;
+}
+
+.examPage[data-exam-contrast="high_contrast_yellow"] .passageContent :global(.highlight-yellow) {
+  background: #f7e33e;
+  color: #000000;
+}
+
+.examPage[data-exam-contrast="high_contrast_yellow"] .passageContent :global(.highlight-green) {
+  background: #5cf2a3;
+  color: #000000;
+}
+
+.examPage[data-exam-contrast="high_contrast_yellow"] .passageContent :global(.highlight-pink) {
+  background: #ff99c8;
+  color: #000000;
+}
+
+.examPage[data-exam-contrast="high_contrast_yellow"] .groupHead,
+.examPage[data-exam-contrast="high_contrast_yellow"] .questionCard,
+.examPage[data-exam-contrast="high_contrast_yellow"] .optionReference,
+.examPage[data-exam-contrast="high_contrast_yellow"] .option,
+.examPage[data-exam-contrast="high_contrast_yellow"] .textInput,
+.examPage[data-exam-contrast="high_contrast_yellow"] .select,
+.examPage[data-exam-contrast="high_contrast_yellow"] .notesDrawer,
+.examPage[data-exam-contrast="high_contrast_yellow"] .noteEditor,
+.examPage[data-exam-contrast="high_contrast_yellow"] .settingsPopover {
+  border-color: #f7e33e;
+  background: #000000;
+  color: #f7e33e;
+}
+
+.examPage[data-exam-contrast="high_contrast_yellow"] .groupRange > span,
+.examPage[data-exam-contrast="high_contrast_yellow"] .groupInstruction,
+.examPage[data-exam-contrast="high_contrast_yellow"] .optionReferenceTitle,
+.examPage[data-exam-contrast="high_contrast_yellow"] .optionReferenceRow,
+.examPage[data-exam-contrast="high_contrast_yellow"] .optionReferenceRow > span,
+.examPage[data-exam-contrast="high_contrast_yellow"] .questionMeta,
+.examPage[data-exam-contrast="high_contrast_yellow"] .questionPrompt,
+.examPage[data-exam-contrast="high_contrast_yellow"] .promptWithInput,
+.examPage[data-exam-contrast="high_contrast_yellow"] .optionText,
+.examPage[data-exam-contrast="high_contrast_yellow"] .answerHint,
+.examPage[data-exam-contrast="high_contrast_yellow"] .notesHead strong,
+.examPage[data-exam-contrast="high_contrast_yellow"] .noteEditorHead strong,
+.examPage[data-exam-contrast="high_contrast_yellow"] .noteItemText,
+.examPage[data-exam-contrast="high_contrast_yellow"] .settingsHead strong,
+.examPage[data-exam-contrast="high_contrast_yellow"] .settingsLabel,
+.examPage[data-exam-contrast="high_contrast_yellow"] .settingsFoot > span,
+.examPage[data-exam-contrast="high_contrast_yellow"] .passageEnd {
+  color: #f7e33e;
+}
+
+.examPage[data-exam-contrast="high_contrast_yellow"] .groupRange em {
+  border: 1px solid #f7e33e;
+  background: #000000;
+  color: #f7e33e;
+}
+
+.examPage[data-exam-contrast="high_contrast_yellow"] .questionNumber,
+.examPage[data-exam-contrast="high_contrast_yellow"] .optionLetter,
+.examPage[data-exam-contrast="high_contrast_yellow"] .flagButton {
+  border-color: #f7e33e;
+  background: #000000;
+  color: #f7e33e;
+}
+
+.examPage[data-exam-contrast="high_contrast_yellow"] .questionNumberAnswered,
+.examPage[data-exam-contrast="high_contrast_yellow"] .optionChecked,
+.examPage[data-exam-contrast="high_contrast_yellow"] .optionChecked .optionLetter,
+.examPage[data-exam-contrast="high_contrast_yellow"] .optionChecked .optionText,
+.examPage[data-exam-contrast="high_contrast_yellow"] .flagButtonActive,
+.examPage[data-exam-contrast="high_contrast_yellow"] .segmentedBtnActive {
+  border-color: #f7e33e;
+  background: #f7e33e;
+  color: #000000;
+}
+
+.examPage[data-exam-contrast="high_contrast_yellow"] .optionChecked .optionMark {
+  color: #000000;
+}
+
+.examPage[data-exam-contrast="high_contrast_yellow"] .notesHead,
+.examPage[data-exam-contrast="high_contrast_yellow"] .settingsHead,
+.examPage[data-exam-contrast="high_contrast_yellow"] .settingsFoot,
+.examPage[data-exam-contrast="high_contrast_yellow"] .segmentedGroup {
+  border-color: #f7e33e;
+  background: #000000;
+}
+
+.examPage[data-exam-contrast="high_contrast_yellow"] .segmentedBtn,
+.examPage[data-exam-contrast="high_contrast_yellow"] .contrastBtn,
+.examPage[data-exam-contrast="high_contrast_yellow"] .noteEditor textarea,
+.examPage[data-exam-contrast="high_contrast_yellow"] .clearHighlights,
+.examPage[data-exam-contrast="high_contrast_yellow"] .undoButton,
+.examPage[data-exam-contrast="high_contrast_yellow"] .resetPrefsBtn,
+.examPage[data-exam-contrast="high_contrast_yellow"] .noteCancel {
+  border-color: #f7e33e !important;
+  background: #000000 !important;
+  color: #f7e33e !important;
+}
+
+.examPage[data-exam-contrast="high_contrast_yellow"] .noteSave {
+  border-color: #f7e33e;
+  background: #f7e33e;
+  color: #000000;
+}
+
+.examPage[data-exam-contrast="high_contrast_yellow"] .questionNav {
+  border-top-color: #f7e33e;
+  background: #000000;
+}
+
+.examPage[data-exam-contrast="high_contrast_yellow"] .navPartActive,
+.examPage[data-exam-contrast="high_contrast_yellow"] .navPartInactive,
+.examPage[data-exam-contrast="high_contrast_yellow"] .navButton,
+.examPage[data-exam-contrast="high_contrast_yellow"] .navStepBtn {
+  border-color: #f7e33e;
+  background: #000000;
+  color: #f7e33e;
+}
+
+.examPage[data-exam-contrast="high_contrast_yellow"] .navPartTitle,
+.examPage[data-exam-contrast="high_contrast_yellow"] .navPartCount {
+  color: #f7e33e;
+}
+
+.examPage[data-exam-contrast="high_contrast_yellow"] .navButtonDone,
+.examPage[data-exam-contrast="high_contrast_yellow"] .navButtonCurrent {
+  border-color: #f7e33e;
+  background: #f7e33e;
+  color: #000000;
+}
+
+.examPage[data-exam-contrast="high_contrast_yellow"] .navStepControls {
+  border-left-color: #f7e33e;
+}
+
+.examPage[data-exam-contrast="high_contrast_yellow"] .passageEnd::before,
+.examPage[data-exam-contrast="high_contrast_yellow"] .passageEnd::after {
+  background: #f7e33e;
+}
+
+@media (max-width: 768px) {
+  .settingsHeaderButton {
+    min-width: 38px;
+    height: 38px;
+    padding: 0 9px;
+  }
+
+  .settingsHeaderButton > span {
+    display: none;
+  }
+
+  .settingsPopover {
+    position: fixed;
+    top: 58px;
+    right: 10px;
+    left: 10px;
+    width: auto;
+  }
+
+  .navStepControls {
+    margin-left: 6px;
+    padding-left: 6px;
+    gap: 4px;
+  }
+
+  .navStepBtn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .flagButton span {
+    display: none;
+  }
+
+  .flagButton {
+    padding: 0 6px;
+  }
+}
+

@@ -1,7 +1,7 @@
 "use client";
 
 import type { ChangeEvent, ReactNode } from "react";
-import { Check, CircleDot, ListChecks } from "lucide-react";
+import { Check, CircleDot, Flag, ListChecks } from "lucide-react";
 import type { Question, UserAnswer } from "@/lib/types";
 import { COMPLETION_TYPES, MATCHING_TYPES } from "@/lib/constants";
 import { cn, isAnswered } from "@/lib/utils";
@@ -11,7 +11,9 @@ interface QuestionCardProps {
   question: Question;
   answer: UserAnswer | undefined;
   active: boolean;
+  flagged: boolean;
   onChange: (answer: UserAnswer) => void;
+  onToggleFlag: () => void;
   onFocus: () => void;
 }
 
@@ -206,7 +208,15 @@ function SelectAnswer({
   );
 }
 
-export function QuestionCard({ question, answer, active, onChange, onFocus }: QuestionCardProps) {
+export function QuestionCard({
+  question,
+  answer,
+  active,
+  flagged,
+  onChange,
+  onToggleFlag,
+  onFocus,
+}: QuestionCardProps) {
   const answered = isAnswered(answer);
   const isCompletion = COMPLETION_TYPES.includes(question.type);
   const isMatching = MATCHING_TYPES.includes(question.type);
@@ -264,6 +274,21 @@ export function QuestionCard({ question, answer, active, onChange, onFocus }: Qu
           )}
           {answered && <span className={styles.answeredBadge}>Answered</span>}
         </div>
+        <button
+          type="button"
+          className={cn(styles.flagButton, flagged && styles.flagButtonActive)}
+          onClick={onToggleFlag}
+          aria-pressed={flagged}
+          aria-label={
+            flagged
+              ? `Remove review flag from question ${question.number}`
+              : `Flag question ${question.number} for review`
+          }
+          title={flagged ? "Flagged for review" : "Flag for review"}
+        >
+          <Flag size={13} fill={flagged ? "currentColor" : "none"} />
+          <span>{flagged ? "Flagged" : "Flag"}</span>
+        </button>
       </div>
 
       {!isCompletion && !isMatching && question.prompt && (

@@ -92,6 +92,19 @@ export interface ReviewState {
   updatedAt: number;
 }
 
+export type TimerMode = "timed" | "custom" | "untimed";
+
+export type ExamFontSize = "standard" | "large" | "xlarge";
+
+export type ExamContrast = "light" | "dark" | "high_contrast_yellow";
+
+export interface ExamDisplayPreferences {
+  fontSize: ExamFontSize;
+  contrast: ExamContrast;
+}
+
+export type IeltsModule = "academic" | "general";
+
 export interface AttemptRecord {
   id: string;
   fileName: string;
@@ -100,6 +113,7 @@ export interface AttemptRecord {
   submittedAt: number;
   durationSeconds: number;
   timeSpentSeconds: number;
+  timerMode?: TimerMode;
   selectedPassageIds: string[];
   passageCount: number;
   totalQuestions: number;
@@ -107,9 +121,17 @@ export interface AttemptRecord {
   score: number;
   autoGraded: boolean;
   answers: Record<number, UserAnswer>;
+  flaggedQuestions?: Record<number, boolean>;
   annotations: Record<string, PassageAnnotation>;
   review: ReviewState;
   test: ParsedTest;
+}
+
+export interface HistoryBackupEnvelope {
+  app: "mock-room";
+  version: 1;
+  exportedAt: number;
+  attempts: AttemptRecord[];
 }
 
 export interface ExamResult {

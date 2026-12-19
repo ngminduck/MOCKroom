@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -28,8 +28,8 @@ import {
   getTestQuestions,
   parseReadingDocument,
 } from "@/lib/parser/parse-reading";
-import { MAX_PASSAGES_PER_TEST } from "@/lib/constants";
-import type { ParsedTest } from "@/lib/types";
+import { MAX_PASSAGES_PER_TEST, PASSAGE_MINUTES } from "@/lib/constants";
+import type { ParsedTest, TimerMode } from "@/lib/types";
 import { useExamStore } from "@/features/reading/store/exam-store";
 import { formatDuration } from "@/lib/utils";
 import { Dropzone } from "./dropzone";
@@ -42,17 +42,17 @@ const STEPS = [
   {
     title: "Upload a Word or PDF test",
     description:
-      "Add a .doc, .docx or .pdf file. Multi-column layouts are put in reading order, and scanned pages are read with OCR.",
+      "Add a .doc, .docx or .pdf file. Multi-column layouts are put in reading order. Scanned PDF pages are sent to our server for OCR.",
   },
   {
     title: "Choose up to 3 readings",
     description:
-      "See every reading we found with its question count, answers and explanations, then pick the ones you want to take.",
+      "Review each reading's questions, edit titles or answer keys if needed, and pick your timer mode (timed, custom, or untimed).",
   },
   {
     title: "Practise and get your score",
     description:
-      "Work in a timed split screen with highlighting and notes. Answers are marked from your key, or you can self-review.",
+      "Work in a split screen with highlighting, notes, and question flags. Answers, scores, and history stay private on your device.",
   },
 ];
 
@@ -98,6 +98,7 @@ export function UploadScreen() {
     ? getTestQuestions(currentTest, selectedPassageIds).length
     : 0;
 
+  const abortRef = useRef<AbortController | null>(null);
   const [mobileNoticeDismissed, setMobileNoticeDismissed] = useState(false);
   const [phase, setPhase] = useState<Phase>("idle");
   const [parseProgress, setParseProgress] = useState<{
@@ -105,11 +106,15 @@ export function UploadScreen() {
     total: number;
     fileName: string;
     stage: "parsing" | "ocr";
+    detail?: string;
   } | null>(null);
   const [uploadedTests, setUploadedTests] = useState<ParsedTest[]>([]);
   const [selection, setSelection] = useState<string[]>([]);
+  const [timerMode, setTimerMode] = useState<TimerMode>("timed");
+  const [customMinutes, setCustomMinutes] = useState<number>(60);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [cancelNotice, setCancelNotice] = useState<string | null>(null);
   const [fileErrors, setFileErrors] = useState<Array<{ fileName: string; message: string }>>([]);
 
   const openReading = () => {
@@ -121,17 +126,30 @@ export function UploadScreen() {
     [uploadedTests],
   );
 
+  const handleCancelParse = () => {
+    abortRef.current?.abort();
+  };
+
   const handleFiles = async (files: File[], append = false) => {
     if (!files.length) return;
     setError(null);
+    setCancelNotice(null);
     if (!append) setFileErrors([]);
     setPhase("parsing");
+
+    const controller = new AbortController();
+    abortRef.current = controller;
 
     const baseTests = append ? [...uploadedTests] : [];
     const batchErrors: Array<{ fileName: string; message: string }> = append ? [...fileErrors] : [];
     const added: ParsedTest[] = [];
+    let cancelled = false;
 
     for (let index = 0; index < files.length; index += 1) {
+      if (controller.signal.aborted) {
+        cancelled = true;
+        break;
+      }
       const file = files[index]!;
       setParseProgress({
         current: index + 1,
@@ -142,22 +160,43 @@ export function UploadScreen() {
 
       try {
         const document = await extractDocument(file, {
+          signal: controller.signal,
           onStageChange: (nextStage) =>
             setParseProgress((prev) => (prev ? { ...prev, stage: nextStage } : prev)),
+          onProgress: (detail) =>
+            setParseProgress((prev) => (prev ? { ...prev, detail } : prev)),
         });
         const test = parseReadingDocument({ ...document, fileName: file.name });
         baseTests.push(test);
         added.push(test);
       } catch (cause) {
+        if (
+          (cause instanceof DOMException && cause.name === "AbortError") ||
+          controller.signal.aborted
+        ) {
+          cancelled = true;
+          break;
+        }
         const message =
           cause instanceof Error ? cause.message : "Unable to read file. Please try again.";
         batchErrors.push({ fileName: file.name, message });
       }
     }
 
+    abortRef.current = null;
     setParseProgress(null);
     setUploadedTests(baseTests);
     setFileErrors(batchErrors);
+
+    if (cancelled) {
+      setCancelNotice(
+        added.length > 0
+          ? `Upload cancelled. Kept ${added.length} completed ${added.length === 1 ? "file" : "files"}.`
+          : "Upload cancelled.",
+      );
+      setPhase(baseTests.length > 0 ? "loaded" : "idle");
+      return;
+    }
 
     if (baseTests.length === 0) {
       setSelection([]);
@@ -174,22 +213,32 @@ export function UploadScreen() {
     // Keep any readings already chosen; otherwise pre-select the first few from the new files.
     setSelection((current) => {
       if (current.length > 0) return current;
-      return buildPickerEntries(added.length ? added : baseTests)
+      const initial = buildPickerEntries(added.length ? added : baseTests)
         .slice(0, MAX_PASSAGES_PER_TEST)
         .map((entry) => entry.key);
+      setCustomMinutes(Math.max(1, initial.length) * PASSAGE_MINUTES);
+      return initial;
     });
     setPhase("loaded");
     if (added.length > 0) setPickerOpen(true);
   };
 
   const reset = () => {
+    abortRef.current?.abort();
     setPhase("idle");
     setUploadedTests([]);
     setSelection([]);
     setPickerOpen(false);
     setError(null);
+    setCancelNotice(null);
     setFileErrors([]);
     setParseProgress(null);
+  };
+
+  const handleUpdateTest = (updatedTest: ParsedTest) => {
+    setUploadedTests((current) =>
+      current.map((item) => (item.id === updatedTest.id ? updatedTest : item)),
+    );
   };
 
   const handleRemoveTest = (testId: string) => {
@@ -214,12 +263,13 @@ export function UploadScreen() {
     beginTest(
       composed,
       composed.passages.map((passage) => passage.id),
+      { timerMode, customDurationMinutes: timerMode === "custom" ? customMinutes : null },
     );
     router.push("/exam");
   };
 
   const parsingLabel = parseProgress
-    ? `${parseProgress.stage === "ocr" ? "Running text recognition (OCR)" : "Reading"} ${parseProgress.fileName}${parseProgress.total > 1 ? ` (${parseProgress.current}/${parseProgress.total})` : ""}…`
+    ? `${parseProgress.stage === "ocr" ? "Running text recognition (OCR)" : "Reading"} ${parseProgress.fileName}${parseProgress.total > 1 ? ` (${parseProgress.current}/${parseProgress.total})` : ""}${parseProgress.detail ? ` — ${parseProgress.detail}` : "…"}`
     : null;
 
   const hasActiveExam = hydrated && currentTest && !submittedAt;
@@ -403,9 +453,21 @@ export function UploadScreen() {
                               ? "Extracting passages, questions, and answer keys from scanned pages."
                               : "Detecting passages, question groups, and answer keys."}
                           </span>
+                          {parseProgress?.detail && (
+                            <span className={styles.parsingDetail}>{parseProgress.detail}</span>
+                          )}
                           <div className={styles.parsingBar}>
                             <span />
                           </div>
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            type="button"
+                            className={styles.cancelParseBtn}
+                            onClick={handleCancelParse}
+                          >
+                            Cancel
+                          </Button>
                         </div>
                       )}
 
@@ -415,6 +477,11 @@ export function UploadScreen() {
                             onFiles={(files) => void handleFiles(files, false)}
                             disabled={!hydrated}
                           />
+                          {cancelNotice && (
+                            <div className={styles.cancelNotice} role="status">
+                              <span>{cancelNotice}</span>
+                            </div>
+                          )}
                           {error && (
                             <div className={styles.error} role="alert">
                               <TriangleAlert size={17} />
@@ -525,8 +592,8 @@ export function UploadScreen() {
           <div className="page-shell">
             <h2>How it works</h2>
             <p className={styles.howIntro}>
-              No installation or account needed. Everything runs in your browser, including OCR
-              for scanned PDFs.
+              No account or install required. Your tests, answers, and history stay private on your
+              device — only scanned PDF pages are sent to our server for OCR.
             </p>
 
             <ol className={styles.steps}>
@@ -553,6 +620,11 @@ export function UploadScreen() {
         open={pickerOpen && uploadedTests.length > 0}
         tests={uploadedTests}
         selection={selection}
+        timerMode={timerMode}
+        customMinutes={customMinutes}
+        onTimerModeChange={setTimerMode}
+        onCustomMinutesChange={setCustomMinutes}
+        onUpdateTest={handleUpdateTest}
         onSelectionChange={setSelection}
         onClose={() => setPickerOpen(false)}
         onStart={handleStart}
@@ -560,6 +632,7 @@ export function UploadScreen() {
         onRemoveTest={handleRemoveTest}
         onClearAll={reset}
         busyLabel={phase === "parsing" ? parsingLabel : null}
+        onCancelBusy={handleCancelParse}
       />
 
       <footer className={styles.footer}>

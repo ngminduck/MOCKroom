@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
+  BarChart3,
+  BookOpen,
   CheckCircle2,
   ClipboardCheck,
   Clock3,
@@ -14,20 +16,29 @@ import {
   Loader2,
   MessageSquareText,
   Sparkles,
+  StickyNote,
 } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
-import type { Question, SelfGrade } from "@/lib/types";
+import type { IeltsModule, Question, SelfGrade } from "@/lib/types";
 import { QUESTION_TYPE_LABELS } from "@/lib/constants";
+import {
+  computeTypeBreakdown,
+  estimateBandScore,
+  formatBand,
+  loadBandModule,
+  saveBandModule,
+} from "@/lib/band-score";
 import { computeResult, getQuestionStatus } from "@/lib/scoring";
-import { formatDateTime, formatDuration, percent } from "@/lib/utils";
+import { cn, formatDateTime, formatDuration, percent } from "@/lib/utils";
 import { useExamStore } from "@/features/reading/store/exam-store";
 import { saveCurrentAttempt } from "@/features/reading/history/save-attempt";
 import { updateAttemptReview } from "@/features/reading/history/db";
+import { PassagePanel } from "@/features/reading/components/exam/passage-panel";
 import { ReviewQuestionCard } from "./review-question-card";
 import styles from "./review.module.css";
 
-type Filter = "all" | "correct" | "incorrect" | "unanswered" | "ungraded";
+type Filter = "all" | "correct" | "incorrect" | "unanswered" | "ungraded" | "flagged";
 
 const FILTERS: Array<{ value: Filter; label: string }> = [
   { value: "all", label: "All" },
@@ -35,7 +46,21 @@ const FILTERS: Array<{ value: Filter; label: string }> = [
   { value: "incorrect", label: "Incorrect" },
   { value: "unanswered", label: "Unanswered" },
   { value: "ungraded", label: "Ungraded" },
+  { value: "flagged", label: "Flagged" },
 ];
+
+const BAND_MODULE_EVENT = "ielts-band-module-change";
+
+function subscribeBandModule(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener(BAND_MODULE_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(BAND_MODULE_EVENT, callback);
+  };
+}
+
+const getServerBandModule = (): IeltsModule => "academic";
 
 export function ReviewScreen() {
   const router = useRouter();
@@ -43,10 +68,13 @@ export function ReviewScreen() {
   const test = useExamStore((state) => state.test);
   const selectedPassageIds = useExamStore((state) => state.selectedPassageIds);
   const answers = useExamStore((state) => state.answers);
+  const annotations = useExamStore((state) => state.annotations);
+  const flaggedQuestions = useExamStore((state) => state.flaggedQuestions);
   const review = useExamStore((state) => state.review);
   const autoGraded = useExamStore((state) => state.autoGraded);
   const score = useExamStore((state) => state.score);
   const submittedAt = useExamStore((state) => state.submittedAt);
+  const timerMode = useExamStore((state) => state.timerMode);
   const durationSeconds = useExamStore((state) => state.durationSeconds);
   const timeSpentSeconds = useExamStore((state) => state.timeSpentSeconds);
   const attemptId = useExamStore((state) => state.attemptId);
@@ -54,11 +82,28 @@ export function ReviewScreen() {
   const setExplanation = useExamStore((state) => state.setExplanation);
 
   const [filter, setFilter] = useState<Filter>("all");
+  const [showPassage, setShowPassage] = useState(false);
+  const [activePassageId, setActivePassageId] = useState("");
+  const [passageNotesOpen, setPassageNotesOpen] = useState(false);
+
+  const bandModule = useSyncExternalStore(
+    subscribeBandModule,
+    loadBandModule,
+    getServerBandModule,
+  );
+
+  const handleBandModuleChange = useCallback((next: IeltsModule) => {
+    saveBandModule(next);
+    window.dispatchEvent(new Event(BAND_MODULE_EVENT));
+  }, []);
 
   const selectedPassages = useMemo(
     () => test?.passages.filter((passage) => selectedPassageIds.includes(passage.id)) ?? [],
     [test, selectedPassageIds],
   );
+
+  const activePassage =
+    selectedPassages.find((passage) => passage.id === activePassageId) ?? selectedPassages[0];
 
   const questions = useMemo(
     () => selectedPassages.flatMap((passage) => passage.groups.flatMap((group) => group.questions)),
@@ -77,13 +122,22 @@ export function ReviewScreen() {
       incorrect: 0,
       unanswered: 0,
       ungraded: 0,
+      flagged: 0,
     };
     questions.forEach((question) => {
       const status = getQuestionStatus(question, answers[question.number], review, autoGraded);
       base[status] += 1;
+      if (flaggedQuestions[question.number]) {
+        base.flagged += 1;
+      }
     });
     return base;
-  }, [questions, answers, review, autoGraded]);
+  }, [questions, answers, review, autoGraded, flaggedQuestions]);
+
+  const typeBreakdown = useMemo(
+    () => computeTypeBreakdown(questions, answers, review, autoGraded),
+    [questions, answers, review, autoGraded],
+  );
 
   useEffect(() => {
     if (!hydrated || !attemptId || !submittedAt) return;
@@ -115,6 +169,7 @@ export function ReviewScreen() {
           ...group,
           questions: group.questions.filter((question) => {
             if (filter === "all") return true;
+            if (filter === "flagged") return Boolean(flaggedQuestions[question.number]);
             return (
               getQuestionStatus(question, answers[question.number], review, autoGraded) === filter
             );
@@ -158,15 +213,23 @@ export function ReviewScreen() {
 
   const total = result.total;
   const scorePercent = percent(score, total);
+  const bandEstimate = estimateBandScore(score, total, bandModule);
   const gradedCount = counts.correct + counts.incorrect;
   const allGraded = autoGraded || gradedCount === total;
   const ringColor = autoGraded ? "var(--green)" : allGraded ? "var(--green)" : "var(--amber)";
+  const activeAnnotation =
+    activePassage && annotations[activePassage.id]
+      ? annotations[activePassage.id]
+      : activePassage
+        ? { html: activePassage.html, notes: [] }
+        : null;
+  const activeNotesCount = activeAnnotation?.notes.length ?? 0;
 
   return (
     <>
       <SiteHeader />
       <main className={styles.reviewPage}>
-        <div className="page-shell">
+        <div className={cn("page-shell", showPassage && styles.reviewShellWide)}>
           <div className={styles.topActions}>
             <nav className={styles.breadcrumb} aria-label="Breadcrumb">
               <ol>
@@ -212,7 +275,9 @@ export function ReviewScreen() {
                 </span>
                 <span>
                   <ClipboardCheck size={14} />
-                  {formatDuration(timeSpentSeconds)} / {formatDuration(durationSeconds)}
+                  {timerMode === "untimed"
+                    ? `${formatDuration(timeSpentSeconds)} (Untimed)`
+                    : `${formatDuration(timeSpentSeconds)} / ${formatDuration(durationSeconds)}`}
                 </span>
               </div>
 
@@ -221,8 +286,8 @@ export function ReviewScreen() {
                   <>
                     <CheckCircle2 size={16} />
                     <span>
-                      Scored automatically using the answer key in your file. You can also add study
-                      notes for each question below.
+                      Scored automatically using the answer key in your file (UK/US spelling,
+                      optional words, and number-word equivalents handled automatically).
                     </span>
                   </>
                 ) : (
@@ -253,6 +318,46 @@ export function ReviewScreen() {
                 <strong>{scorePercent}%</strong>
                 <span>{autoGraded ? "accuracy" : "graded score"}</span>
               </div>
+
+              <div className={styles.bandBox}>
+                <div className={styles.bandHead}>
+                  <span className={styles.bandLabel}>Estimated Band</span>
+                  <div className={styles.moduleToggle} role="group" aria-label="IELTS module">
+                    <button
+                      type="button"
+                      className={cn(
+                        styles.moduleBtn,
+                        bandModule === "academic" && styles.moduleBtnActive,
+                      )}
+                      aria-pressed={bandModule === "academic"}
+                      onClick={() => handleBandModuleChange("academic")}
+                    >
+                      Academic
+                    </button>
+                    <button
+                      type="button"
+                      className={cn(
+                        styles.moduleBtn,
+                        bandModule === "general" && styles.moduleBtnActive,
+                      )}
+                      aria-pressed={bandModule === "general"}
+                      onClick={() => handleBandModuleChange("general")}
+                    >
+                      General Training
+                    </button>
+                  </div>
+                </div>
+                <div className={styles.bandValueRow}>
+                  <strong className={styles.bandValue}>{formatBand(bandEstimate.band)}</strong>
+                  {bandEstimate.isScaled && (
+                    <span className={styles.bandNote}>
+                      Estimated (scaled from {total} {total === 1 ? "question" : "questions"} ·{" "}
+                      {bandEstimate.scaledScore}/40)
+                    </span>
+                  )}
+                </div>
+              </div>
+
               <div className={styles.scoreStats}>
                 <div>
                   <strong>{counts.correct}</strong>
@@ -276,15 +381,54 @@ export function ReviewScreen() {
             </div>
           </section>
 
+          {typeBreakdown.length > 0 && (
+            <section className={styles.breakdownCard} aria-label="Accuracy by question type">
+              <div className={styles.breakdownHead}>
+                <div>
+                  <h2>
+                    <BarChart3 size={17} />
+                    Accuracy by Question Type
+                  </h2>
+                  <p>Sorted weakest first so you know what to practice next.</p>
+                </div>
+              </div>
+              <div className={styles.breakdownList}>
+                {typeBreakdown.map((item) => {
+                  const tone =
+                    item.accuracy >= 80
+                      ? styles.barGood
+                      : item.accuracy >= 50
+                        ? styles.barMid
+                        : styles.barLow;
+                  return (
+                    <div key={item.type} className={styles.breakdownRow}>
+                      <span className={styles.breakdownLabel}>{item.label}</span>
+                      <div className={styles.breakdownTrack} aria-hidden="true">
+                        <div
+                          className={cn(styles.breakdownFill, tone)}
+                          style={{ width: `${item.accuracy}%` }}
+                        />
+                      </div>
+                      <span className={styles.breakdownStat}>
+                        {item.correct}/{item.total} · {item.accuracy}%
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
           <div className={styles.filterBar}>
             <div className={styles.filterLabel}>
               <ListFilter size={15} />
-              Filter questions
+              Filter
             </div>
             <div className={styles.filterTabs} role="tablist" aria-label="Filter questions">
               {FILTERS.filter((item) => item.value !== "ungraded" || !autoGraded).map((item) => (
                 <button
                   key={item.value}
+                  type="button"
                   role="tab"
                   aria-selected={filter === item.value}
                   className={filter === item.value ? styles.filterActive : undefined}
@@ -295,58 +439,112 @@ export function ReviewScreen() {
                 </button>
               ))}
             </div>
-            <span className={styles.filterHint}>
-              {filter === "all"
-                ? `${questions.length} ${questions.length === 1 ? "question" : "questions"}`
-                : `${counts[filter]} ${counts[filter] === 1 ? "question" : "questions"}`}
-            </span>
+            <button
+              type="button"
+              className={cn(styles.passageToggleBtn, showPassage && styles.passageToggleActive)}
+              onClick={() => setShowPassage((open) => !open)}
+              aria-pressed={showPassage}
+            >
+              <BookOpen size={15} />
+              {showPassage ? "Hide passage" : "Show passage"}
+            </button>
           </div>
 
-          <div className={styles.reviewList}>
-            {filteredPassages.length === 0 ? (
-              <div className={styles.noResults}>
-                <ClipboardCheck size={26} />
-                <strong>No questions in this filter</strong>
-                <span>Choose another filter tab to inspect more questions.</span>
-              </div>
-            ) : (
-              filteredPassages.map((passage) => (
-                <section key={passage.id} className={styles.passageBlock}>
-                  <div className={styles.passageBlockHead}>
-                    <span>Reading Passage {passage.number}</span>
-                    <strong>{passage.title}</strong>
+          <div className={cn(styles.reviewWorkspace, showPassage && styles.reviewWorkspaceSplit)}>
+            {showPassage && activePassage && activeAnnotation && (
+              <aside className={styles.reviewPassagePane} aria-label="Passage viewer">
+                <div className={styles.reviewPassageHead}>
+                  <div className={styles.reviewPassageTabs}>
+                    {selectedPassages.map((passage) => (
+                      <button
+                        key={passage.id}
+                        type="button"
+                        className={cn(
+                          styles.reviewPassageTab,
+                          activePassage.id === passage.id && styles.reviewPassageTabActive,
+                        )}
+                        onClick={() => {
+                          setActivePassageId(passage.id);
+                          setPassageNotesOpen(false);
+                        }}
+                      >
+                        Part {passage.number}
+                      </button>
+                    ))}
                   </div>
-                  {passage.groups.map((group) => (
-                    <div key={group.id} className={styles.groupBlock}>
-                      <div className={styles.groupHead}>
-                        <div>
-                          <span>
-                            Questions {group.rangeStart}–{group.rangeEnd}
-                          </span>
-                          <em>{QUESTION_TYPE_LABELS[group.type]}</em>
-                        </div>
-                        {group.instructions && <p>{group.instructions}</p>}
-                      </div>
-                      <div className={styles.reviewCards}>
-                        {group.questions.map((question: Question) => (
-                          <ReviewQuestionCard
-                            key={question.id}
-                            question={question}
-                            answer={answers[question.number]}
-                            review={review}
-                            autoGraded={autoGraded}
-                            onGrade={(grade: SelfGrade) =>
-                              setSelfGrade(question.number, grade)
-                            }
-                            onExplanation={(text) => setExplanation(question.number, text)}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </section>
-              ))
+                  <button
+                    type="button"
+                    className={cn(
+                      styles.reviewNotesBtn,
+                      passageNotesOpen && styles.reviewNotesBtnActive,
+                    )}
+                    onClick={() => setPassageNotesOpen((open) => !open)}
+                    aria-pressed={passageNotesOpen}
+                  >
+                    <StickyNote size={14} />
+                    Notes ({activeNotesCount})
+                  </button>
+                </div>
+                <div className={styles.reviewPassageBody}>
+                  <PassagePanel
+                    key={`review-passage-${activePassage.id}`}
+                    passage={activePassage}
+                    annotation={activeAnnotation}
+                    notesOpen={passageNotesOpen}
+                    onCloseNotes={() => setPassageNotesOpen(false)}
+                    readOnly
+                  />
+                </div>
+              </aside>
             )}
+
+            <div className={styles.reviewList}>
+              {filteredPassages.length === 0 ? (
+                <div className={styles.noResults}>
+                  <ClipboardCheck size={26} />
+                  <strong>No questions in this filter</strong>
+                  <span>Choose another filter tab to inspect more questions.</span>
+                </div>
+              ) : (
+                filteredPassages.map((passage) => (
+                  <section key={passage.id} className={styles.passageBlock}>
+                    <div className={styles.passageBlockHead}>
+                      <span>Reading Passage {passage.number}</span>
+                      <strong>{passage.title}</strong>
+                    </div>
+                    {passage.groups.map((group) => (
+                      <div key={group.id} className={styles.groupBlock}>
+                        <div className={styles.groupHead}>
+                          <div>
+                            <span>
+                              Questions {group.rangeStart}–{group.rangeEnd}
+                            </span>
+                            <em>{QUESTION_TYPE_LABELS[group.type]}</em>
+                          </div>
+                          {group.instructions && <p>{group.instructions}</p>}
+                        </div>
+                        <div className={styles.reviewCards}>
+                          {group.questions.map((question: Question) => (
+                            <ReviewQuestionCard
+                              key={question.id}
+                              question={question}
+                              answer={answers[question.number]}
+                              review={review}
+                              autoGraded={autoGraded}
+                              flagged={Boolean(flaggedQuestions[question.number])}
+                              onGrade={(grade: SelfGrade) =>
+                                setSelfGrade(question.number, grade)
+                              }
+                              onExplanation={(text) => setExplanation(question.number, text)}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </section>
+                ))
+              )}
+            </div>
           </div>
 
           <div className={styles.bottomActions}>

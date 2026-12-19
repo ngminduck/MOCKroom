@@ -9,16 +9,20 @@ import styles from "./exam.module.css";
 interface QuestionPanelProps {
   passage: Passage;
   answers: Record<number, UserAnswer>;
+  flaggedQuestions: Record<number, boolean>;
   activeQuestion: number;
   onAnswer: (number: number, answer: UserAnswer) => void;
+  onToggleFlag: (number: number) => void;
   onActive: (number: number) => void;
 }
 
 export function QuestionPanel({
   passage,
   answers,
+  flaggedQuestions,
   activeQuestion,
   onAnswer,
+  onToggleFlag,
   onActive,
 }: QuestionPanelProps) {
   return (
@@ -62,7 +66,9 @@ export function QuestionPanel({
                     question={question}
                     answer={answers[question.number]}
                     active={activeQuestion === question.number}
+                    flagged={Boolean(flaggedQuestions[question.number])}
                     onChange={(answer) => onAnswer(question.number, answer)}
+                    onToggleFlag={() => onToggleFlag(question.number)}
                     onFocus={() => onActive(question.number)}
                   />
                 ))}

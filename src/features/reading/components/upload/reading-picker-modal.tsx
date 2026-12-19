@@ -20,10 +20,17 @@ import {
 } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
-import { MAX_PASSAGES_PER_TEST, PASSAGE_MINUTES, QUESTION_TYPE_LABELS } from "@/lib/constants";
+import {
+  CUSTOM_DURATION_MAX_MINUTES,
+  CUSTOM_DURATION_MIN_MINUTES,
+  MAX_PASSAGES_PER_TEST,
+  PASSAGE_MINUTES,
+  QUESTION_TYPE_LABELS,
+} from "@/lib/constants";
+import { parseAnswerKey } from "@/lib/parser/answer-key";
 import { getPassageQuestions } from "@/lib/parser/parse-reading";
-import type { ParsedTest, Passage, Question } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import type { ParsedTest, Passage, Question, TimerMode } from "@/lib/types";
+import { clamp, cn } from "@/lib/utils";
 import styles from "./reading-picker.module.css";
 
 export interface PickerEntry {
@@ -69,10 +76,26 @@ const KEY_LABEL: Record<KeyStatus, string> = {
   none: "No answer key",
 };
 
+function recomputeTestKeyFlags(test: ParsedTest): ParsedTest {
+  const allQuestions = test.passages.flatMap((passage) => getPassageQuestions(passage));
+  const keyedCount = allQuestions.filter((question) => question.answer?.length).length;
+  return {
+    ...test,
+    totalQuestions: allQuestions.length,
+    answerKeyFound: keyedCount > 0,
+    completeAnswerKey: allQuestions.length > 0 && keyedCount === allQuestions.length,
+  };
+}
+
 interface ReadingPickerModalProps {
   open: boolean;
   tests: ParsedTest[];
   selection: string[];
+  timerMode: TimerMode;
+  customMinutes: number;
+  onTimerModeChange: (mode: TimerMode) => void;
+  onCustomMinutesChange: (minutes: number) => void;
+  onUpdateTest: (updatedTest: ParsedTest) => void;
   onSelectionChange: (keys: string[]) => void;
   onClose: () => void;
   onStart: () => void;
@@ -80,12 +103,18 @@ interface ReadingPickerModalProps {
   onRemoveTest: (testId: string) => void;
   onClearAll: () => void;
   busyLabel?: string | null;
+  onCancelBusy?: () => void;
 }
 
 export function ReadingPickerModal({
   open,
   tests,
   selection,
+  timerMode,
+  customMinutes,
+  onTimerModeChange,
+  onCustomMinutesChange,
+  onUpdateTest,
   onSelectionChange,
   onClose,
   onStart,
@@ -93,6 +122,7 @@ export function ReadingPickerModal({
   onRemoveTest,
   onClearAll,
   busyLabel,
+  onCancelBusy,
 }: ReadingPickerModalProps) {
   const addInputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
@@ -179,11 +209,53 @@ export function ReadingPickerModal({
               <strong>{selectedQuestions}</strong>
               <span>questions</span>
             </div>
-            <div className={styles.summaryItem}>
-              <Clock3 size={15} aria-hidden="true" />
-              <strong>{selection.length * PASSAGE_MINUTES}</strong>
-              <span>min</span>
+
+            <div className={styles.timerControls} role="group" aria-label="Timer mode">
+              <button
+                type="button"
+                className={cn(styles.timerTab, timerMode === "timed" && styles.timerTabActive)}
+                onClick={() => onTimerModeChange("timed")}
+              >
+                <Clock3 size={13} style={{ display: "inline", verticalAlign: "-2px", marginRight: 4 }} />
+                {selection.length * PASSAGE_MINUTES}m
+              </button>
+              <button
+                type="button"
+                className={cn(styles.timerTab, timerMode === "custom" && styles.timerTabActive)}
+                onClick={() => onTimerModeChange("custom")}
+              >
+                Custom
+              </button>
+              <button
+                type="button"
+                className={cn(styles.timerTab, timerMode === "untimed" && styles.timerTabActive)}
+                onClick={() => onTimerModeChange("untimed")}
+              >
+                Untimed
+              </button>
+              {timerMode === "custom" && (
+                <label className={styles.customMinWrap}>
+                  <input
+                    type="number"
+                    className={styles.customMinInput}
+                    min={CUSTOM_DURATION_MIN_MINUTES}
+                    max={CUSTOM_DURATION_MAX_MINUTES}
+                    value={customMinutes}
+                    onChange={(event) => {
+                      const raw = Number.parseInt(event.target.value, 10);
+                      if (Number.isFinite(raw)) {
+                        onCustomMinutesChange(
+                          clamp(raw, CUSTOM_DURATION_MIN_MINUTES, CUSTOM_DURATION_MAX_MINUTES),
+                        );
+                      }
+                    }}
+                    aria-label="Custom duration in minutes"
+                  />
+                  min
+                </label>
+              )}
             </div>
+
             {selection.length > 0 && (
               <span className={cn(styles.badge, styles[`key_${selectionKey}`])}>
                 {selectionKey === "full" ? (
@@ -277,7 +349,12 @@ export function ReadingPickerModal({
       {busyLabel && (
         <div className={styles.busy} role="status">
           <Loader2 size={16} className={styles.spin} />
-          {busyLabel}
+          <span style={{ flex: 1 }}>{busyLabel}</span>
+          {onCancelBusy && (
+            <button type="button" className={styles.cancelInlineBtn} onClick={onCancelBusy}>
+              Cancel
+            </button>
+          )}
         </div>
       )}
 
@@ -447,7 +524,9 @@ export function ReadingPickerModal({
                         </div>
                       )}
 
-                      {isOpen && <EntryDetails entry={entry} />}
+                      {isOpen && (
+                        <EntryDetails entry={entry} onUpdateTest={onUpdateTest} />
+                      )}
                     </li>
                   );
                 })}
@@ -462,8 +541,8 @@ export function ReadingPickerModal({
           <KeyRound size={16} />
           <span>
             {selectionKey === "partial"
-              ? "Only some answers were detected. Questions without a key can be self-graded after you submit."
-              : "No answer key detected for these readings. After submitting, you can self-grade each question in Review."}
+              ? "Only some answers were detected. Edit them inside Details or self-grade after submitting."
+              : "No answer key detected for these readings. Paste or enter answers inside Details, or self-grade in Review."}
           </span>
         </div>
       )}
@@ -471,10 +550,177 @@ export function ReadingPickerModal({
   );
 }
 
-function EntryDetails({ entry }: { entry: PickerEntry }) {
+function EntryDetails({
+  entry,
+  onUpdateTest,
+}: {
+  entry: PickerEntry;
+  onUpdateTest: (updatedTest: ParsedTest) => void;
+}) {
   const hasExplanations = entry.explained > 0;
+  const [pasteOpen, setPasteOpen] = useState(false);
+  const [pasteText, setPasteText] = useState("");
+  const [pasteMessage, setPasteMessage] = useState<{ text: string; isError?: boolean } | null>(null);
+
+  const updatePassageTitle = (title: string) => {
+    const updated: ParsedTest = {
+      ...entry.test,
+      passages: entry.test.passages.map((passage) =>
+        passage.id === entry.passage.id ? { ...passage, title } : passage,
+      ),
+    };
+    onUpdateTest(updated);
+  };
+
+  const updateQuestionAnswer = (questionId: string, rawValue: string) => {
+    const parsedAnswers = rawValue
+      .split("/")
+      .map((part) => part.trim())
+      .filter(Boolean);
+
+    const updated = recomputeTestKeyFlags({
+      ...entry.test,
+      passages: entry.test.passages.map((passage) => {
+        if (passage.id !== entry.passage.id) return passage;
+        return {
+          ...passage,
+          groups: passage.groups.map((group) => ({
+            ...group,
+            questions: group.questions.map((question) =>
+              question.id === questionId
+                ? {
+                    ...question,
+                    answer: parsedAnswers.length > 0 ? parsedAnswers : undefined,
+                  }
+                : question,
+            ),
+          })),
+        };
+      }),
+    });
+    onUpdateTest(updated);
+  };
+
+  const applyPastedKey = () => {
+    const trimmed = pasteText.trim();
+    if (!trimmed) {
+      setPasteMessage({ text: "Paste one answer per line (e.g., 1. TRUE or 1: bridge).", isError: true });
+      return;
+    }
+
+    const parsed = parseAnswerKey(trimmed);
+    const questionNumbers = new Set(entry.questions.map((q) => q.number));
+    let matched = 0;
+
+    const updated = recomputeTestKeyFlags({
+      ...entry.test,
+      passages: entry.test.passages.map((passage) => {
+        if (passage.id !== entry.passage.id) return passage;
+        return {
+          ...passage,
+          groups: passage.groups.map((group) => ({
+            ...group,
+            questions: group.questions.map((question) => {
+              const idx = entry.questions.findIndex((item) => item.id === question.id);
+              const fromMap = parsed.entries.get(question.number);
+              const positional = parsed.positional ?? [];
+              const fromPositional =
+                !fromMap &&
+                parsed.entries.size === 0 &&
+                positional.length > 0 &&
+                idx >= 0
+                  ? positional[idx]
+                  : undefined;
+
+              const rawAnswer = (fromMap?.raw ?? fromPositional ?? "").trim();
+              if (rawAnswer && questionNumbers.has(question.number)) {
+                const answers = rawAnswer
+                  .split("/")
+                  .map((part) => part.trim())
+                  .filter(Boolean);
+                if (answers.length > 0) {
+                  matched += 1;
+                  return {
+                    ...question,
+                    answer: answers,
+                    officialExplanation: fromMap?.explanation ?? question.officialExplanation,
+                  };
+                }
+              }
+              return question;
+            }),
+          })),
+        };
+      }),
+    });
+
+    if (matched === 0) {
+      setPasteMessage({
+        text: "No matching question numbers found. Use formats like '1. TRUE' or '1: bridge'.",
+        isError: true,
+      });
+      return;
+    }
+
+    onUpdateTest(updated);
+    setPasteMessage({
+      text: `Applied ${matched} ${matched === 1 ? "answer" : "answers"} to this passage.`,
+    });
+    setPasteText("");
+  };
+
   return (
     <div className={styles.details}>
+      <div className={styles.editHeaderRow}>
+        <label className={styles.titleField}>
+          <span>Passage title</span>
+          <input
+            type="text"
+            value={entry.passage.title}
+            onChange={(event) => updatePassageTitle(event.target.value)}
+            placeholder={`Reading Passage ${entry.passage.number}`}
+          />
+        </label>
+        <button
+          type="button"
+          className={styles.cancelInlineBtn}
+          onClick={() => {
+            setPasteOpen((open) => !open);
+            setPasteMessage(null);
+          }}
+        >
+          {pasteOpen ? "Hide key paste" : "Paste answer key"}
+        </button>
+      </div>
+
+      {pasteOpen && (
+        <div className={styles.pasteBox}>
+          <label htmlFor={`paste-key-${entry.key}`}>
+            Paste answer key lines (use &ldquo;/&rdquo; for alternate answers)
+          </label>
+          <textarea
+            id={`paste-key-${entry.key}`}
+            value={pasteText}
+            onChange={(event) => setPasteText(event.target.value)}
+            placeholder={"1. TRUE\n2. FALSE\n3. colour / color"}
+            rows={4}
+          />
+          <div className={styles.pasteActions}>
+            <span
+              className={cn(
+                styles.pasteFeedback,
+                pasteMessage?.isError && styles.pasteFeedbackError,
+              )}
+            >
+              {pasteMessage?.text ?? ""}
+            </span>
+            <Button variant="primary" size="sm" type="button" onClick={applyPastedKey}>
+              Apply answers
+            </Button>
+          </div>
+        </div>
+      )}
+
       <div className={styles.detailGroups}>
         {entry.passage.groups.map((group) => (
           <div key={group.id} className={styles.detailGroup}>
@@ -490,7 +736,7 @@ function EntryDetails({ entry }: { entry: PickerEntry }) {
         <thead>
           <tr>
             <th scope="col">Q</th>
-            <th scope="col">Answer</th>
+            <th scope="col">Answer (editable)</th>
             {hasExplanations && <th scope="col">Explanation</th>}
           </tr>
         </thead>
@@ -499,11 +745,14 @@ function EntryDetails({ entry }: { entry: PickerEntry }) {
             <tr key={question.id}>
               <td>{question.number}</td>
               <td>
-                {question.answer?.length ? (
-                  question.answer.join(" / ")
-                ) : (
-                  <span className={styles.missing}>—</span>
-                )}
+                <input
+                  type="text"
+                  className={styles.answerInput}
+                  value={question.answer?.join(" / ") ?? ""}
+                  onChange={(event) => updateQuestionAnswer(question.id, event.target.value)}
+                  placeholder="Missing — type answer"
+                  aria-label={`Answer for question ${question.number}`}
+                />
               </td>
               {hasExplanations && (
                 <td className={styles.explanation}>

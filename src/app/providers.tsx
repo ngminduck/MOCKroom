@@ -6,8 +6,9 @@ import { useExamStore } from "@/features/reading/store/exam-store";
 export function Providers({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let active = true;
-    useExamStore.persist
-      .rehydrate()
+    Promise.resolve(useExamStore.persist.rehydrate())
+      .catch(() => undefined)
+      .then(() => useExamStore.getState().restoreSessionFromDb())
       .catch(() => undefined)
       .finally(() => {
         if (active) useExamStore.getState().setHydrated(true);

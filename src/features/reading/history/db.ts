@@ -1,6 +1,17 @@
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
-import { HISTORY_DB_NAME, HISTORY_STORE } from "@/lib/constants";
-import type { AttemptRecord } from "@/lib/types";
+import {
+  HISTORY_DB_NAME,
+  HISTORY_DB_VERSION,
+  HISTORY_STORE,
+  SESSION_STORE,
+} from "@/lib/constants";
+import type { AttemptRecord, ParsedTest } from "@/lib/types";
+
+interface ActiveSessionRecord {
+  id: string;
+  test: ParsedTest;
+  updatedAt: number;
+}
 
 interface ReadingHistoryDB extends DBSchema {
   attempts: {
@@ -8,7 +19,13 @@ interface ReadingHistoryDB extends DBSchema {
     value: AttemptRecord;
     indexes: { "by-submitted": number };
   };
+  active_session: {
+    key: string;
+    value: ActiveSessionRecord;
+  };
 }
+
+const ACTIVE_TEST_ID = "current";
 
 let dbPromise: Promise<IDBPDatabase<ReadingHistoryDB>> | null = null;
 
@@ -17,10 +34,15 @@ function getDb() {
     throw new Error("History is only available in the browser.");
   }
   if (!dbPromise) {
-    dbPromise = openDB<ReadingHistoryDB>(HISTORY_DB_NAME, 1, {
+    dbPromise = openDB<ReadingHistoryDB>(HISTORY_DB_NAME, HISTORY_DB_VERSION, {
       upgrade(db) {
-        const store = db.createObjectStore(HISTORY_STORE, { keyPath: "id" });
-        store.createIndex("by-submitted", "submittedAt");
+        if (!db.objectStoreNames.contains(HISTORY_STORE)) {
+          const store = db.createObjectStore(HISTORY_STORE, { keyPath: "id" });
+          store.createIndex("by-submitted", "submittedAt");
+        }
+        if (!db.objectStoreNames.contains(SESSION_STORE)) {
+          db.createObjectStore(SESSION_STORE, { keyPath: "id" });
+        }
       },
     });
   }
@@ -53,11 +75,55 @@ export async function clearAttempts() {
   await db.clear(HISTORY_STORE);
 }
 
-export async function updateAttemptReview(id: string, review: AttemptRecord["review"], score: number) {
+export async function updateAttemptReview(
+  id: string,
+  review: AttemptRecord["review"],
+  score: number,
+) {
   const db = await getDb();
   const record = await db.get(HISTORY_STORE, id);
   if (!record) return;
   record.review = review;
   record.score = score;
   await db.put(HISTORY_STORE, record);
+}
+
+export async function importAttempts(
+  records: AttemptRecord[],
+): Promise<{ added: number; skipped: number }> {
+  const db = await getDb();
+  let added = 0;
+  let skipped = 0;
+
+  for (const record of records) {
+    const existing = await db.get(HISTORY_STORE, record.id);
+    if (existing) {
+      skipped += 1;
+      continue;
+    }
+    await db.put(HISTORY_STORE, record);
+    added += 1;
+  }
+
+  return { added, skipped };
+}
+
+export async function saveActiveSessionTest(test: ParsedTest) {
+  const db = await getDb();
+  await db.put(SESSION_STORE, {
+    id: ACTIVE_TEST_ID,
+    test,
+    updatedAt: Date.now(),
+  });
+}
+
+export async function loadActiveSessionTest(): Promise<ParsedTest | null> {
+  const db = await getDb();
+  const record = await db.get(SESSION_STORE, ACTIVE_TEST_ID);
+  return record?.test ?? null;
+}
+
+export async function clearActiveSessionTest() {
+  const db = await getDb();
+  await db.delete(SESSION_STORE, ACTIVE_TEST_ID);
 }

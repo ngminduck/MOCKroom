@@ -3,6 +3,8 @@ import type { ExtractedDocument } from "./docx";
 
 export interface ExtractDocumentOptions {
   onStageChange?: (stage: "parsing" | "ocr") => void;
+  onProgress?: (detail: string) => void;
+  signal?: AbortSignal;
 }
 
 export function getFileExtension(name: string) {

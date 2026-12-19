@@ -9,7 +9,13 @@ export const MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024;
 // Kept as-is after the "MOCK room" rebrand so existing browsers keep
 // their locally stored attempt history.
 export const HISTORY_DB_NAME = "ielts-reading-lab";
+export const HISTORY_DB_VERSION = 2;
 export const HISTORY_STORE = "attempts";
+export const SESSION_STORE = "active_session";
+export const EXAM_PREFS_KEY = "mock-room-exam-prefs";
+export const BAND_MODULE_KEY = "mock-room-band-module";
+export const CUSTOM_DURATION_MIN_MINUTES = 1;
+export const CUSTOM_DURATION_MAX_MINUTES = 180;
 
 export const QUESTION_TYPE_LABELS: Record<QuestionType, string> = {
   multiple_choice: "Multiple choice",

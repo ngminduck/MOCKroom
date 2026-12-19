@@ -17,15 +17,23 @@ import {
   Clock3,
   FileText,
   FileWarning,
+  Flag,
   Loader2,
   Play,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/logo";
 import { Modal } from "@/components/ui/modal";
+import {
+  CUSTOM_DURATION_MAX_MINUTES,
+  CUSTOM_DURATION_MIN_MINUTES,
+  EXAM_PREFS_KEY,
+} from "@/lib/constants";
+import { DEFAULT_EXAM_PREFS, loadExamPrefs, saveExamPrefs } from "@/lib/exam-prefs";
 import { getTestQuestions } from "@/lib/parser/parse-reading";
 import { countAnswered } from "@/lib/scoring";
-import { clamp, formatClock, formatDuration } from "@/lib/utils";
+import type { ExamDisplayPreferences, TimerMode } from "@/lib/types";
+import { clamp, cn, formatClock, formatDuration } from "@/lib/utils";
 import { useExamStore } from "@/features/reading/store/exam-store";
 import { saveCurrentAttempt } from "@/features/reading/history/save-attempt";
 import { useExamTimer } from "@/features/reading/hooks/use-exam-timer";
@@ -37,6 +45,7 @@ import styles from "./exam.module.css";
 
 const SPLIT_STORAGE_KEY = "ielts-reading-split";
 const SPLIT_EVENT = "ielts-split-change";
+const PREFS_EVENT = "ielts-exam-prefs-change";
 const MIN_SPLIT = 25;
 const MAX_SPLIT = 75;
 
@@ -66,6 +75,33 @@ function getSplitSnapshot() {
 
 const getServerSplitSnapshot = () => 50;
 
+let cachedPrefsRaw: string | null = null;
+let cachedPrefsSnapshot: ExamDisplayPreferences = DEFAULT_EXAM_PREFS;
+
+function subscribePrefs(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener(PREFS_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(PREFS_EVENT, callback);
+  };
+}
+
+function getPrefsSnapshot(): ExamDisplayPreferences {
+  try {
+    const raw = window.localStorage.getItem(EXAM_PREFS_KEY);
+    if (raw !== cachedPrefsRaw) {
+      cachedPrefsRaw = raw;
+      cachedPrefsSnapshot = loadExamPrefs();
+    }
+    return cachedPrefsSnapshot;
+  } catch {
+    return DEFAULT_EXAM_PREFS;
+  }
+}
+
+const getServerPrefsSnapshot = () => DEFAULT_EXAM_PREFS;
+
 export function ExamScreen() {
   const router = useRouter();
   const hydrated = useExamStore((state) => state.hydrated);
@@ -73,11 +109,19 @@ export function ExamScreen() {
   const selectedPassageIds = useExamStore((state) => state.selectedPassageIds);
   const answers = useExamStore((state) => state.answers);
   const annotations = useExamStore((state) => state.annotations);
+  const flaggedQuestions = useExamStore((state) => state.flaggedQuestions);
   const startedAt = useExamStore((state) => state.startedAt);
   const examConfirmed = useExamStore((state) => state.examConfirmed);
   const durationSeconds = useExamStore((state) => state.durationSeconds);
+  const timerMode = useExamStore((state) => state.timerMode);
+  const customDurationMinutes = useExamStore((state) => state.customDurationMinutes);
+  const isPaused = useExamStore((state) => state.isPaused);
+  const accumulatedElapsedSeconds = useExamStore((state) => state.accumulatedElapsedSeconds);
   const submittedAt = useExamStore((state) => state.submittedAt);
   const confirmExamStart = useExamStore((state) => state.confirmExamStart);
+  const setTimerConfig = useExamStore((state) => state.setTimerConfig);
+  const togglePause = useExamStore((state) => state.togglePause);
+  const toggleFlag = useExamStore((state) => state.toggleFlag);
   const setAnswer = useExamStore((state) => state.setAnswer);
   const savePassageAnnotation = useExamStore((state) => state.savePassageAnnotation);
 
@@ -87,6 +131,8 @@ export function ExamScreen() {
   const [notesOpen, setNotesOpen] = useState(false);
   const [submitOpen, setSubmitOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+
+  const prefs = useSyncExternalStore(subscribePrefs, getPrefsSnapshot, getServerPrefsSnapshot);
   const storedSplit = useSyncExternalStore(
     subscribeSplit,
     getSplitSnapshot,
@@ -97,6 +143,13 @@ export function ExamScreen() {
   const resizing = dragSplit !== null;
   const submittingRef = useRef(false);
   const layoutRef = useRef<HTMLElement>(null);
+
+  const handlePrefsChange = useCallback((next: ExamDisplayPreferences) => {
+    saveExamPrefs(next);
+    cachedPrefsRaw = JSON.stringify(next);
+    cachedPrefsSnapshot = next;
+    window.dispatchEvent(new Event(PREFS_EVENT));
+  }, []);
 
   const selectedPassages = useMemo(
     () => test?.passages.filter((passage) => selectedPassageIds.includes(passage.id)) ?? [],
@@ -109,12 +162,17 @@ export function ExamScreen() {
   );
 
   const answeredCount = countAnswered(allQuestions, answers);
+  const flaggedCount = allQuestions.filter((q) => Boolean(flaggedQuestions[q.number])).length;
   const activePassage =
     selectedPassages.find((passage) => passage.id === activePassageId) ?? selectedPassages[0];
   const activeNotesCount =
     activePassage && annotations[activePassage.id] ? annotations[activePassage.id].notes.length : 0;
 
   const effectiveQuestion = activeQuestion || allQuestions[0]?.number || 0;
+  const currentQuestionIndex = allQuestions.findIndex((q) => q.number === effectiveQuestion);
+  const canPrev = currentQuestionIndex > 0;
+  const canNext = currentQuestionIndex >= 0 && currentQuestionIndex < allQuestions.length - 1;
+
   const isExamConfirmed = examConfirmed || Boolean(startedAt);
   const readyPromptOpen = Boolean(
     hydrated && test && selectedPassages.length > 0 && !submittedAt && !isExamConfirmed,
@@ -142,14 +200,17 @@ export function ExamScreen() {
     try {
       await saveCurrentAttempt(useExamStore.getState());
     } catch {
-      // The attempt still lives in session storage; Review remains usable.
+      // The attempt still lives in IndexedDB/session storage; Review remains usable.
     }
     router.replace("/review");
   }, [router]);
 
-  const { remaining, isWarning, isCritical } = useExamTimer({
+  const { remaining, elapsed, isUntimed, isWarning, isCritical } = useExamTimer({
     startedAt,
     durationSeconds,
+    timerMode,
+    isPaused,
+    accumulatedElapsedSeconds,
     active: Boolean(hydrated && test && !submittedAt && isExamConfirmed),
     onExpire: () => {
       void handleSubmit();
@@ -173,10 +234,16 @@ export function ExamScreen() {
     if (initialTitleRef.current === null) {
       initialTitleRef.current = document.title;
     }
-    document.title = isExamConfirmed
-      ? `${formatClock(remaining)} · IELTS Reading`
-      : `Ready · IELTS Reading`;
-  }, [remaining, test, isExamConfirmed]);
+    if (!isExamConfirmed) {
+      document.title = "Ready · IELTS Reading";
+    } else if (isPaused) {
+      document.title = `Paused (${formatClock(remaining)}) · IELTS Reading`;
+    } else if (isUntimed) {
+      document.title = `Elapsed ${formatClock(elapsed)} · IELTS Reading`;
+    } else {
+      document.title = `${formatClock(remaining)} · IELTS Reading`;
+    }
+  }, [remaining, elapsed, isUntimed, isPaused, test, isExamConfirmed]);
 
   useEffect(() => {
     return () => {
@@ -244,21 +311,66 @@ export function ExamScreen() {
     }
   };
 
-  const goToQuestion = (number: number) => {
-    const passage = selectedPassages.find((item) =>
-      item.groups.some((group) => group.questions.some((question) => question.number === number)),
-    );
-    if (!passage) return;
-    setActivePassageId(passage.id);
-    setActiveQuestion(number);
-    setView("questions");
-    window.setTimeout(() => {
-      document.getElementById(`q-${number}`)?.scrollIntoView({
-        behavior: "smooth",
-        block: "center",
-      });
-    }, 60);
-  };
+  const goToQuestion = useCallback(
+    (number: number) => {
+      const passage = selectedPassages.find((item) =>
+        item.groups.some((group) => group.questions.some((question) => question.number === number)),
+      );
+      if (!passage) return;
+      setActivePassageId(passage.id);
+      setActiveQuestion(number);
+      setView("questions");
+      window.setTimeout(() => {
+        document.getElementById(`q-${number}`)?.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+        });
+      }, 60);
+    },
+    [selectedPassages],
+  );
+
+  const goPrevQuestion = useCallback(() => {
+    if (!canPrev) return;
+    goToQuestion(allQuestions[currentQuestionIndex - 1].number);
+  }, [allQuestions, canPrev, currentQuestionIndex, goToQuestion]);
+
+  const goNextQuestion = useCallback(() => {
+    if (!canNext) return;
+    goToQuestion(allQuestions[currentQuestionIndex + 1].number);
+  }, [allQuestions, canNext, currentQuestionIndex, goToQuestion]);
+
+  useEffect(() => {
+    if (!isExamConfirmed || readyPromptOpen || submitOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target) {
+        const tag = target.tagName;
+        if (
+          tag === "INPUT" ||
+          tag === "TEXTAREA" ||
+          tag === "SELECT" ||
+          target.isContentEditable ||
+          target.getAttribute("role") === "separator"
+        ) {
+          return;
+        }
+      }
+      if (document.querySelector('[role="dialog"]')) return;
+
+      if (event.key === "ArrowLeft" && canPrev) {
+        event.preventDefault();
+        goPrevQuestion();
+      } else if (event.key === "ArrowRight" && canNext) {
+        event.preventDefault();
+        goNextQuestion();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [canNext, canPrev, goNextQuestion, goPrevQuestion, isExamConfirmed, readyPromptOpen, submitOpen]);
 
   const goToPassage = (passageId: string) => {
     const passage = selectedPassages.find((item) => item.id === passageId);
@@ -276,6 +388,20 @@ export function ExamScreen() {
       }
       return next;
     });
+  };
+
+  const handleReadyTimerMode = (mode: TimerMode) => {
+    setTimerConfig(mode, customDurationMinutes);
+  };
+
+  const handleReadyCustomMinutes = (raw: string) => {
+    const parsed = Number.parseInt(raw, 10);
+    if (!Number.isFinite(parsed)) return;
+    const clamped = Math.min(
+      CUSTOM_DURATION_MAX_MINUTES,
+      Math.max(CUSTOM_DURATION_MIN_MINUTES, parsed),
+    );
+    setTimerConfig("custom", clamped);
   };
 
   if (!hydrated) {
@@ -313,17 +439,29 @@ export function ExamScreen() {
   }
 
   const unanswered = allQuestions.length - answeredCount;
+  const readyDurationLabel =
+    timerMode === "untimed" ? "Untimed" : formatDuration(durationSeconds);
 
   return (
-    <div className={styles.examPage}>
+    <div
+      className={styles.examPage}
+      data-exam-font={prefs.fontSize}
+      data-exam-contrast={prefs.contrast}
+    >
       <ExamHeader
         fileName={test.fileName}
         remaining={remaining}
+        timerMode={timerMode}
+        isUntimed={isUntimed}
+        isPaused={isPaused}
         isWarning={isWarning}
         isCritical={isCritical}
         view={view}
         notesOpen={notesOpen}
         notesCount={activeNotesCount}
+        prefs={prefs}
+        onPrefsChange={handlePrefsChange}
+        onTogglePause={togglePause}
         onView={setView}
         onToggleNotes={toggleNotes}
         onSubmit={() => setSubmitOpen(true)}
@@ -373,8 +511,10 @@ export function ExamScreen() {
             key={`questions-${activePassage.id}`}
             passage={activePassage}
             answers={answers}
+            flaggedQuestions={flaggedQuestions}
             activeQuestion={effectiveQuestion}
             onAnswer={setAnswer}
+            onToggleFlag={toggleFlag}
             onActive={setActiveQuestion}
           />
         )}
@@ -383,8 +523,13 @@ export function ExamScreen() {
       <QuestionNav
         passages={selectedPassages}
         answers={answers}
+        flaggedQuestions={flaggedQuestions}
         activeQuestion={effectiveQuestion}
         activePassageId={activePassage?.id ?? ""}
+        canPrev={canPrev}
+        canNext={canNext}
+        onPrev={goPrevQuestion}
+        onNext={goNextQuestion}
         onSelect={goToQuestion}
         onPassage={goToPassage}
       />
@@ -392,7 +537,7 @@ export function ExamScreen() {
       <Modal
         open={readyPromptOpen}
         title="Ready to start your Reading test?"
-        description="The countdown timer is paused until you click Start Test."
+        description="The timer stays paused until you click Start Test."
         onClose={() => router.push("/practice?skill=reading")}
         closeOnBackdrop={false}
         size="sm"
@@ -431,15 +576,51 @@ export function ExamScreen() {
           </div>
           <div>
             <span>Duration</span>
-            <strong>{formatDuration(durationSeconds)}</strong>
+            <strong>{readyDurationLabel}</strong>
+          </div>
+        </div>
+
+        <div className={styles.readyTimerBox}>
+          <span className={styles.readyTimerLabel}>Timer mode</span>
+          <div className={styles.readyTimerRow}>
+            <div className={styles.readySegmented} role="group" aria-label="Timer mode">
+              {(["timed", "custom", "untimed"] as TimerMode[]).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  className={cn(
+                    styles.readySegmentBtn,
+                    timerMode === mode && styles.readySegmentBtnActive,
+                  )}
+                  aria-pressed={timerMode === mode}
+                  onClick={() => handleReadyTimerMode(mode)}
+                >
+                  {mode === "timed" ? "Timed" : mode === "custom" ? "Custom" : "Untimed"}
+                </button>
+              ))}
+            </div>
+            {timerMode === "custom" && (
+              <label className={styles.readyCustomInput}>
+                <input
+                  type="number"
+                  min={CUSTOM_DURATION_MIN_MINUTES}
+                  max={CUSTOM_DURATION_MAX_MINUTES}
+                  value={customDurationMinutes ?? 60}
+                  onChange={(event) => handleReadyCustomMinutes(event.target.value)}
+                  aria-label="Custom duration in minutes"
+                />
+                <span>min</span>
+              </label>
+            )}
           </div>
         </div>
 
         <div className={styles.submitNote}>
           <Clock3 size={15} />
           <span>
-            You can highlight text and add notes in the passage pane. Your test submits
-            automatically when time expires.
+            {timerMode === "untimed"
+              ? "Practice at your own pace with an elapsed timer and pause control. Highlight text and add notes in the passage pane."
+              : "You can highlight text and add notes in the passage pane. Your test submits automatically when time expires."}
           </span>
         </div>
       </Modal>
@@ -478,8 +659,8 @@ export function ExamScreen() {
             <strong className={unanswered > 0 ? styles.warnText : undefined}>{unanswered}</strong>
           </div>
           <div>
-            <span>Time remaining</span>
-            <strong>{formatClock(remaining)}</strong>
+            <span>{isUntimed ? "Elapsed time" : "Time remaining"}</span>
+            <strong>{formatClock(isUntimed ? elapsed : remaining)}</strong>
           </div>
         </div>
 
@@ -493,11 +674,22 @@ export function ExamScreen() {
           </div>
         )}
 
+        {flaggedCount > 0 && (
+          <div className={styles.submitNote}>
+            <Flag size={15} />
+            <span>
+              You flagged {flaggedCount} {flaggedCount === 1 ? "question" : "questions"} for review.
+              You can filter by Flagged after submitting.
+            </span>
+          </div>
+        )}
+
         <div className={styles.submitNote}>
           <Clock3 size={15} />
           <span>
-            Time spent: {formatDuration(durationSeconds - remaining)} /{" "}
-            {formatDuration(durationSeconds)}
+            {isUntimed
+              ? `Time spent: ${formatDuration(elapsed)} (Untimed)`
+              : `Time spent: ${formatDuration(elapsed)} / ${formatDuration(durationSeconds)}`}
           </span>
         </div>
       </Modal>
