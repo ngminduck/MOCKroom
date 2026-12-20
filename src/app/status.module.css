@@ -92,3 +92,47 @@
   border-color: var(--ink);
   background: var(--surface-muted);
 }
+
+/* IELTS-style redesign overrides --------------------------------------- */
+
+.page {
+  background: var(--ui-canvas);
+}
+
+.card {
+  border-color: var(--ui-line);
+  box-shadow: 0 18px 44px rgba(17, 19, 21, 0.06);
+}
+
+.code {
+  color: var(--brand-red);
+  font-family: var(--font-ui);
+}
+
+.title {
+  font-family: var(--font-ui);
+  letter-spacing: -0.03em;
+}
+
+.action {
+  background: var(--ui-ink);
+  border-color: var(--ui-ink);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.action:hover {
+  background: #000000;
+  border-color: #000000;
+}
+
+.secondaryAction {
+  border-color: var(--ui-line-strong);
+  background: #ffffff;
+  color: var(--ui-ink);
+}
+
+.secondaryAction:hover {
+  border-color: var(--ui-ink);
+  background: var(--ui-surface-subtle);
+}

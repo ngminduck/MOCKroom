@@ -1800,3 +1800,276 @@
   background: transparent;
   color: inherit;
 }
+
+/* IELTS-style redesign overrides --------------------------------------- */
+
+.pageRoot {
+  background: var(--ui-canvas);
+}
+
+.breadcrumb a {
+  color: var(--ui-muted);
+  text-decoration: none;
+}
+
+.breadcrumb a:hover {
+  color: var(--brand-red);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.breadcrumb [aria-current="page"] {
+  color: var(--ui-ink-soft);
+}
+
+.pageIntro h1,
+.heroCopy h1 {
+  letter-spacing: -0.035em;
+}
+
+.practiceLede,
+.lede {
+  color: var(--ui-ink-soft);
+}
+
+.skillCard {
+  border-color: var(--ui-line);
+  box-shadow: none;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.skillCard:not(.skillCardDisabled):hover {
+  border-color: var(--ui-line-strong);
+  box-shadow: 0 16px 38px rgba(17, 19, 21, 0.07);
+  transform: translateY(-2px);
+}
+
+.skillCardDisabled {
+  border-color: var(--ui-line);
+  background: var(--ui-surface-subtle);
+}
+
+.skillIcon {
+  border: 1px solid var(--brand-red-line);
+  background: var(--brand-red-soft);
+  color: var(--brand-red);
+}
+
+.skillIconMuted {
+  border-color: var(--ui-line);
+  background: #eeefec;
+  color: var(--ui-muted);
+}
+
+.comingSoonLabel {
+  border-color: var(--ui-line);
+  background: #ffffff;
+  color: var(--ui-muted);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 4px 8px;
+}
+
+.skillList li::before {
+  top: 0.66em;
+  width: 6px;
+  height: 6px;
+}
+
+.uploadPanel {
+  border-color: var(--ui-line);
+  box-shadow: 0 18px 44px rgba(17, 19, 21, 0.06);
+}
+
+.panelTop {
+  border-bottom-color: var(--ui-line);
+}
+
+.panelTop h2 {
+  letter-spacing: -0.025em;
+}
+
+.dropzone {
+  border-color: var(--ui-line-strong);
+  background: var(--ui-surface-subtle);
+}
+
+.dropzone:hover,
+.dragging {
+  border-color: var(--brand-red);
+  background: var(--brand-red-soft);
+}
+
+.dropIcon {
+  border-color: var(--ui-line);
+  background: #ffffff;
+  box-shadow: none;
+}
+
+.dropzone:hover .dropIcon {
+  border-color: var(--brand-red-line);
+}
+
+.dropTitle {
+  letter-spacing: -0.015em;
+}
+
+.dropText span {
+  color: var(--brand-red);
+}
+
+.dropMeta {
+  border-top-color: var(--ui-line);
+}
+
+.parsingIcon {
+  border: 1px solid var(--brand-red-line);
+  background: var(--brand-red-soft);
+  color: var(--brand-red);
+}
+
+.parsingBar {
+  background: var(--ui-line);
+}
+
+.parsingBar span {
+  background: var(--brand-red);
+}
+
+.cancelNotice {
+  border-color: var(--ui-line);
+  background: var(--ui-surface-subtle);
+}
+
+.error {
+  border-color: var(--brand-red-line);
+  border-left: 3px solid var(--red);
+  background: var(--red-soft);
+  color: #84251c;
+}
+
+.resumeBanner,
+.submittedBanner {
+  border-left-width: 3px;
+}
+
+.resumeIcon,
+.submittedIcon {
+  border: 1px solid var(--ui-line);
+  background: #ffffff;
+}
+
+.loadedRow {
+  border-color: var(--ui-line);
+  background: var(--ui-surface-subtle);
+  color: var(--ui-ink);
+}
+
+.iconAction,
+.iconActionDanger {
+  border-color: var(--ui-line);
+}
+
+.addMoreButton {
+  border-color: var(--ui-line-strong);
+  background: #ffffff;
+  color: var(--ui-ink);
+}
+
+.addMoreButton:hover {
+  border-color: var(--brand-red);
+  color: var(--brand-red);
+}
+
+.changeFile {
+  border: 1px solid var(--ui-line);
+  color: var(--ui-ink-soft);
+}
+
+.changeFile:hover {
+  border-color: var(--ui-line-strong);
+  background: var(--ui-surface-subtle);
+}
+
+.passageRow:hover {
+  border-color: var(--ui-line-strong);
+  background: var(--ui-surface-subtle);
+}
+
+.passageRowActive {
+  border-color: var(--brand-red-line);
+  background: var(--brand-red-soft);
+}
+
+.checkbox {
+  border-color: var(--ui-line-strong);
+}
+
+.checkboxOn {
+  border-color: var(--brand-red);
+  background: var(--brand-red);
+}
+
+.details {
+  border-color: var(--ui-line);
+  background: var(--ui-surface-subtle);
+}
+
+.modeTabActive {
+  background: var(--ui-ink);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.howSection {
+  border-top-color: var(--ui-line);
+  background: var(--ui-surface-subtle);
+}
+
+.howSection h2 {
+  letter-spacing: -0.03em;
+}
+
+.howIntro {
+  color: var(--ui-ink-soft);
+}
+
+.step {
+  padding-top: 22px;
+  border-top: 2px solid var(--ui-line);
+}
+
+.stepNumber {
+  background: var(--brand-red);
+  font-weight: 700;
+}
+
+.step h3 {
+  letter-spacing: -0.015em;
+}
+
+.howLink {
+  color: var(--brand-red);
+}
+
+.footer {
+  border-top-color: var(--ui-line);
+}
+
+.footerLinks a:hover {
+  color: var(--brand-red);
+}
+
+@media (min-width: 641px) {
+  .practiceSection {
+    padding: 36px 0 88px;
+  }
+
+  .heroLayout {
+    gap: 72px;
+  }
+}

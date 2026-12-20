@@ -1,6 +1,6 @@
 "use client";
 
-import { type MouseEvent as ReactMouseEvent, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { BookOpenCheck, ChevronDown, History, Menu, MoveRight, PenLine, X } from "lucide-react";
 import { Logo } from "@/components/logo";
@@ -18,40 +18,12 @@ export function SiteHeader({
   const [mobilePracticeOpen, setMobilePracticeOpen] = useState(true);
   const closeTimeoutRef = useRef<number | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const headerRef = useRef<HTMLElement>(null);
-  const frameRef = useRef<number | null>(null);
-  const pointerRef = useRef({ x: 0, y: 0 });
 
   const hasActiveExam = useExamStore(
     (state) => state.hydrated && Boolean(state.test) && !state.submittedAt,
   );
   const ctaHref = hasActiveExam ? "/exam" : "/practice?skill=reading";
   const ctaLabel = hasActiveExam ? "Resume test" : "Start Practicing";
-
-  const handleHeaderMouseMove = (event: ReactMouseEvent<HTMLElement>) => {
-    pointerRef.current = { x: event.clientX, y: event.clientY };
-    if (frameRef.current !== null) return;
-
-    frameRef.current = window.requestAnimationFrame(() => {
-      frameRef.current = null;
-      const el = headerRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      el.style.setProperty("--mx", `${pointerRef.current.x - rect.left}px`);
-      el.style.setProperty("--my", `${pointerRef.current.y - rect.top}px`);
-      el.style.setProperty("--mouse-opacity", "1");
-    });
-  };
-
-  const handleHeaderMouseLeave = () => {
-    if (frameRef.current !== null) {
-      window.cancelAnimationFrame(frameRef.current);
-      frameRef.current = null;
-    }
-    const el = headerRef.current;
-    if (!el) return;
-    el.style.setProperty("--mouse-opacity", "0");
-  };
 
   const openPracticeMenu = () => {
     if (closeTimeoutRef.current !== null) {
@@ -74,9 +46,6 @@ export function SiteHeader({
     return () => {
       if (closeTimeoutRef.current !== null) {
         window.clearTimeout(closeTimeoutRef.current);
-      }
-      if (frameRef.current !== null) {
-        window.cancelAnimationFrame(frameRef.current);
       }
     };
   }, []);
@@ -125,14 +94,9 @@ export function SiteHeader({
   }, [mobileMenuOpen]);
 
   return (
-    <header
-      ref={headerRef}
-      className={styles.header}
-      onMouseMove={handleHeaderMouseMove}
-      onMouseLeave={handleHeaderMouseLeave}
-    >
+    <header className={cn(styles.header, "ui-scope")}>
       <div className={cn("page-shell", styles.inner)}>
-        <Logo allWhite boldFont />
+        <Logo boldFont redesign />
 
         <nav className={styles.nav} aria-label="Primary navigation">
           <div

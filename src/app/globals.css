@@ -43,7 +43,75 @@
   --font-bold: var(--font-home-bold, "Montserrat"), "Helvetica Neue", Arial, sans-serif;
   --font-passage: Arial, "Helvetica Neue", sans-serif;
   --font-mono: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
-  --header-height: 88px;
+  --header-height: 76px;
+}
+
+:root {
+  --brand-red: #d71920;
+  --brand-red-hover: #b3141a;
+  --brand-red-soft: #fcf1f1;
+  --brand-red-line: #ecc3c5;
+  --ui-ink: #17191d;
+  --ui-ink-soft: #3b3f46;
+  --ui-muted: #686e78;
+  --ui-muted-light: #8a9099;
+  --ui-line: #dcdde1;
+  --ui-line-strong: #c4c7cc;
+  --ui-hairline: #e7e7e5;
+  --ui-surface: #ffffff;
+  --ui-surface-subtle: #f6f6f4;
+  --ui-canvas: #ffffff;
+  --font-ui: var(--font-inter), "Inter", "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Non-exam pages opt into this scope so the exam interface stays untouched. */
+.ui-scope {
+  --ielts-red: var(--brand-red);
+  --ielts-red-hover: var(--brand-red-hover);
+  --ielts-red-soft: var(--brand-red-soft);
+  --ielts-red-line: var(--brand-red-line);
+  --navy: var(--ui-ink);
+  --navy-deep: #0f1115;
+  --blue: #2f3b47;
+  --blue-soft: #f1f3f5;
+  --blue-line: #d8dde2;
+  --ink: var(--ui-ink);
+  --ink-soft: var(--ui-ink-soft);
+  --muted: var(--ui-muted);
+  --muted-light: var(--ui-muted-light);
+  --canvas: var(--ui-canvas);
+  --canvas-subtle: var(--ui-surface-subtle);
+  --surface: var(--ui-surface);
+  --surface-muted: var(--ui-surface-subtle);
+  --hairline: var(--ui-hairline);
+  --hairline-strong: var(--ui-line);
+  --line: var(--ui-line);
+  --line-strong: var(--ui-line-strong);
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --font-sans: var(--font-ui);
+  --font-display: var(--font-ui);
+  --font-bold: var(--font-ui);
+  color: var(--ui-ink);
+  font-family: var(--font-ui);
+}
+
+.ui-scope *,
+.ui-scope *::before,
+.ui-scope *::after {
+  border-radius: 0 !important;
+}
+
+.ui-scope [class*="spinner"] {
+  border-radius: 50% !important;
+}
+
+.ui-scope h1,
+.ui-scope h2,
+.ui-scope h3,
+.ui-scope h4 {
+  font-family: var(--font-ui);
 }
 
 * {

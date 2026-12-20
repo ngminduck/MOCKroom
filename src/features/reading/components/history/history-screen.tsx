@@ -183,7 +183,7 @@ function ScoreTrendChart({
             );
           })}
 
-          <path d={areaPath} fill="rgba(29, 95, 138, 0.08)" />
+          <path d={areaPath} fill="rgba(23, 25, 29, 0.05)" />
           <path
             d={linePath}
             fill="none"
@@ -463,7 +463,7 @@ export function HistoryScreen() {
   return (
     <>
       <SiteHeader active="history" />
-      <main className={styles.historyPage}>
+      <main className={`${styles.historyPage} ui-scope`}>
         <div className="page-shell">
           <nav className={styles.breadcrumb} aria-label="Breadcrumb">
             <ol>
@@ -790,6 +790,7 @@ export function HistoryScreen() {
       </main>
 
       <Modal
+        redesign
         open={Boolean(selected)}
         title={selected?.fileName ?? "Attempt details"}
         description={
@@ -885,6 +886,7 @@ export function HistoryScreen() {
       </Modal>
 
       <Modal
+        redesign
         open={Boolean(deleteTarget)}
         title="Delete this attempt?"
         description="This action cannot be undone."
@@ -912,6 +914,7 @@ export function HistoryScreen() {
       </Modal>
 
       <Modal
+        redesign
         open={clearOpen}
         title="Clear all attempt history?"
         description="All attempts, scores, and notes saved on this device will be permanently removed."

@@ -312,7 +312,7 @@ export function UploadScreen({ initialSkill }: { initialSkill?: string } = {}) {
   ) : null;
 
   return (
-    <div className={styles.pageRoot}>
+    <div className={`${styles.pageRoot} ui-scope`}>
       <SiteHeader active="practice" />
 
       <main className={styles.main}>
@@ -637,7 +637,7 @@ export function UploadScreen({ initialSkill }: { initialSkill?: string } = {}) {
       <footer className={styles.footer}>
         <div className={`page-shell ${styles.footerInner}`}>
           <div className={styles.footerTop}>
-            <Logo />
+            <Logo redesign />
             <nav className={styles.footerLinks} aria-label="Footer navigation">
               <Link href="/practice">Practice</Link>
               <Link href="/history">History</Link>

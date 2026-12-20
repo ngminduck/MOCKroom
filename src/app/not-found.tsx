@@ -4,7 +4,7 @@ import styles from "./status.module.css";
 
 export default function NotFound() {
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} ui-scope`}>
       <SiteHeader />
       <main className={styles.main}>
         <div className={styles.card}>

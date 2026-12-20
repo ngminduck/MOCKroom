@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
-import { DM_Sans, Montserrat, Plus_Jakarta_Sans } from "next/font/google";
+import { DM_Sans, Inter, Montserrat, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
@@ -20,6 +20,12 @@ const dmSans = DM_Sans({
 const montserrat = Montserrat({
   subsets: ["latin"],
   variable: "--font-home-bold",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
   display: "swap",
 });
 
@@ -122,7 +128,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${plusJakarta.variable} ${dmSans.variable} ${montserrat.variable}`}
+      className={`${plusJakarta.variable} ${dmSans.variable} ${montserrat.variable} ${inter.variable}`}
     >
       <body>
         <Providers>{children}</Providers>
