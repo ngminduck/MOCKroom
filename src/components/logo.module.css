@@ -76,6 +76,28 @@
   font-size: 17.5px;
 }
 
+.redesign .wordmark {
+  font-family: var(--font-ui);
+}
+
+.redesign .boldWordmark .ieltsMark,
+.redesign .boldWordmark .labMark {
+  font-weight: 900;
+}
+
+.redesign .ieltsMark {
+  color: var(--brand-red, #d71920);
+}
+
+.redesign .labMark {
+  color: var(--ui-ink, #17191d);
+}
+
+.redesign .allWhiteMark,
+.redesign .labMarkInverted {
+  color: #ffffff;
+}
+
 @media (max-width: 480px) {
   .ieltsMark {
     font-size: 23px;

@@ -136,7 +136,7 @@
   height: 16px;
   border: 2px solid currentColor;
   border-right-color: transparent;
-  border-radius: 50%;
+  border-radius: 50% !important;
   animation: spin 700ms linear infinite;
 }
 
@@ -144,4 +144,38 @@
   to {
     transform: rotate(360deg);
   }
+}
+
+/* Bold outlined CTA style for non-exam pages; exam keeps default variants. */
+:global(.ui-scope) .primary,
+:global(.ui-scope) .brand {
+  border: 2px solid #111318;
+  background: #ffffff;
+  color: #111318;
+  box-shadow: none;
+  font-weight: 800;
+}
+
+:global(.ui-scope) .primary:hover:not(:disabled),
+:global(.ui-scope) .brand:hover:not(:disabled),
+:global(.ui-scope) .primary:focus-visible,
+:global(.ui-scope) .brand:focus-visible {
+  border-color: #111318;
+  background: #111318;
+  color: #ffffff;
+}
+
+:global(.ui-scope) .secondary,
+:global(.ui-scope) .outline {
+  border-color: #111318;
+  background: #ffffff;
+  color: #111318;
+  font-weight: 700;
+}
+
+:global(.ui-scope) .secondary:hover:not(:disabled),
+:global(.ui-scope) .outline:hover:not(:disabled) {
+  border-color: #111318;
+  background: var(--ui-surface-subtle);
+  color: #111318;
 }

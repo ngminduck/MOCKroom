@@ -334,22 +334,22 @@
 
 .heroLayout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 500px;
-  gap: 64px;
+  grid-template-columns: minmax(0, 1fr) 460px;
+  gap: 48px;
   align-items: start;
 }
 
 .heroCopy {
   min-width: 0;
-  padding-top: 8px;
+  padding-top: 4px;
 }
 
 .heroPoints {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  margin: 32px 0 0;
-  padding: 24px 0 0;
+  gap: 12px;
+  margin: 26px 0 0;
+  padding: 20px 0 0;
   border-top: 1px solid var(--hairline);
   list-style: none;
 }
@@ -523,6 +523,19 @@
 .panelFoot a:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.uploadNext {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.uploadNext strong {
+  color: var(--ink);
+  font-weight: 700;
 }
 
 /* Parsing */
@@ -1493,7 +1506,7 @@
 
 @media (max-width: 1080px) {
   .heroLayout {
-    grid-template-columns: minmax(0, 1fr) 440px;
+    grid-template-columns: minmax(0, 1fr) 420px;
     gap: 40px;
   }
 
@@ -1799,4 +1812,298 @@
   border: 0;
   background: transparent;
   color: inherit;
+}
+
+/* IELTS-style redesign overrides --------------------------------------- */
+
+.pageRoot {
+  background: var(--ui-canvas);
+}
+
+.practiceSection {
+  padding: 16px 0 64px;
+}
+
+.breadcrumb {
+  margin-bottom: 20px;
+}
+
+.breadcrumb a {
+  color: var(--ui-muted);
+  text-decoration: none;
+}
+
+.breadcrumb a:hover {
+  color: var(--brand-red);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.breadcrumb [aria-current="page"] {
+  color: var(--ui-ink-soft);
+}
+
+.pageIntro h1,
+.heroCopy h1 {
+  letter-spacing: -0.035em;
+}
+
+.practiceLede,
+.lede {
+  color: var(--ui-ink-soft);
+}
+
+.heroCopy .lede {
+  max-width: 58ch;
+  margin-top: 16px;
+  line-height: 1.55;
+}
+
+.heroPoints {
+  border-top-color: var(--ui-line);
+}
+
+.skillCard {
+  border-color: var(--ui-line);
+  box-shadow: none;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.skillCard:not(.skillCardDisabled):hover {
+  border-color: var(--ui-line-strong);
+  box-shadow: 0 16px 38px rgba(17, 19, 21, 0.07);
+  transform: translateY(-2px);
+}
+
+.skillCardDisabled {
+  border-color: var(--ui-line);
+  background: var(--ui-surface-subtle);
+}
+
+.skillIcon {
+  border: 1px solid var(--brand-red-line);
+  background: var(--brand-red-soft);
+  color: var(--brand-red);
+}
+
+.skillIconMuted {
+  border-color: var(--ui-line);
+  background: #eeefec;
+  color: var(--ui-muted);
+}
+
+.comingSoonLabel {
+  border-color: var(--ui-line);
+  background: #ffffff;
+  color: var(--ui-muted);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 4px 8px;
+}
+
+.skillList li::before {
+  top: 0.66em;
+  width: 6px;
+  height: 6px;
+}
+
+.uploadPanel {
+  border-color: var(--ui-line);
+  box-shadow: 0 18px 44px rgba(17, 19, 21, 0.06);
+}
+
+.panelTop {
+  border-bottom-color: var(--ui-line);
+}
+
+.panelTop h2 {
+  letter-spacing: -0.025em;
+}
+
+.dropzone {
+  border-color: var(--ui-line-strong);
+  background: var(--ui-surface-subtle);
+}
+
+.dropzone:hover,
+.dragging {
+  border-color: var(--brand-red);
+  background: var(--brand-red-soft);
+}
+
+.dropIcon {
+  border-color: var(--ui-line);
+  background: #ffffff;
+  box-shadow: none;
+}
+
+.dropzone:hover .dropIcon {
+  border-color: var(--brand-red-line);
+}
+
+.dropTitle {
+  letter-spacing: -0.015em;
+}
+
+.dropText span {
+  color: var(--brand-red);
+}
+
+.dropMeta {
+  border-top-color: var(--ui-line);
+}
+
+.parsingIcon {
+  border: 1px solid var(--brand-red-line);
+  background: var(--brand-red-soft);
+  color: var(--brand-red);
+}
+
+.parsingBar {
+  background: var(--ui-line);
+}
+
+.parsingBar span {
+  background: var(--brand-red);
+}
+
+.cancelNotice {
+  border-color: var(--ui-line);
+  background: var(--ui-surface-subtle);
+}
+
+.error {
+  border-color: var(--brand-red-line);
+  border-left: 3px solid var(--red);
+  background: var(--red-soft);
+  color: #84251c;
+}
+
+.resumeBanner,
+.submittedBanner {
+  border-left-width: 3px;
+}
+
+.resumeIcon,
+.submittedIcon {
+  border: 1px solid var(--ui-line);
+  background: #ffffff;
+}
+
+.loadedRow {
+  border-color: var(--ui-line);
+  background: var(--ui-surface-subtle);
+  color: var(--ui-ink);
+}
+
+.iconAction,
+.iconActionDanger {
+  border-color: var(--ui-line);
+}
+
+.addMoreButton {
+  border-color: var(--ui-line-strong);
+  background: #ffffff;
+  color: var(--ui-ink);
+}
+
+.addMoreButton:hover {
+  border-color: var(--brand-red);
+  color: var(--brand-red);
+}
+
+.changeFile {
+  border: 1px solid var(--ui-line);
+  color: var(--ui-ink-soft);
+}
+
+.changeFile:hover {
+  border-color: var(--ui-line-strong);
+  background: var(--ui-surface-subtle);
+}
+
+.passageRow:hover {
+  border-color: var(--ui-line-strong);
+  background: var(--ui-surface-subtle);
+}
+
+.passageRowActive {
+  border-color: var(--brand-red-line);
+  background: var(--brand-red-soft);
+}
+
+.checkbox {
+  border-color: var(--ui-line-strong);
+}
+
+.checkboxOn {
+  border-color: var(--brand-red);
+  background: var(--brand-red);
+}
+
+.details {
+  border-color: var(--ui-line);
+  background: var(--ui-surface-subtle);
+}
+
+.modeTabActive {
+  background: var(--ui-ink);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.howSection {
+  border-top-color: var(--ui-line);
+  background: var(--ui-surface-subtle);
+}
+
+.howSection h2 {
+  letter-spacing: -0.03em;
+}
+
+.howIntro {
+  color: var(--ui-ink-soft);
+}
+
+.step {
+  padding-top: 22px;
+  border-top: 2px solid var(--ui-line);
+}
+
+.stepNumber {
+  background: var(--brand-red);
+  font-weight: 700;
+}
+
+.step h3 {
+  letter-spacing: -0.015em;
+}
+
+.howLink {
+  color: var(--brand-red);
+}
+
+.footer {
+  border-top-color: var(--ui-line);
+}
+
+.footerLinks a:hover {
+  color: var(--brand-red);
+}
+
+@media (min-width: 641px) {
+  .practiceSection {
+    padding: 28px 0 72px;
+  }
+}
+
+@media (min-width: 901px) {
+  .heroCopy h1 {
+    font-size: clamp(2.15rem, 3.6vw, 3.25rem);
+    white-space: nowrap;
+  }
 }

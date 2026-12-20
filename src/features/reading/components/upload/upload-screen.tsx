@@ -312,7 +312,7 @@ export function UploadScreen({ initialSkill }: { initialSkill?: string } = {}) {
   ) : null;
 
   return (
-    <div className={styles.pageRoot}>
+    <div className={`${styles.pageRoot} ui-scope`}>
       <SiteHeader active="practice" />
 
       <main className={styles.main}>
@@ -476,6 +476,10 @@ export function UploadScreen({ initialSkill }: { initialSkill?: string } = {}) {
                             onFiles={(files) => void handleFiles(files, false)}
                             disabled={!hydrated}
                           />
+                          <p className={styles.uploadNext}>
+                            <strong>Next:</strong> we&apos;ll detect the passages and questions. You
+                            choose up to 3 readings, then start the timed exam.
+                          </p>
                           {cancelNotice && (
                             <div className={styles.cancelNotice} role="status">
                               <span>{cancelNotice}</span>
@@ -637,7 +641,7 @@ export function UploadScreen({ initialSkill }: { initialSkill?: string } = {}) {
       <footer className={styles.footer}>
         <div className={`page-shell ${styles.footerInner}`}>
           <div className={styles.footerTop}>
-            <Logo />
+            <Logo redesign />
             <nav className={styles.footerLinks} aria-label="Footer navigation">
               <Link href="/practice">Practice</Link>
               <Link href="/history">History</Link>

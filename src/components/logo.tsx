@@ -6,15 +6,17 @@ export function Logo({
   compact = false,
   allWhite = false,
   boldFont = false,
+  redesign = false,
 }: {
   compact?: boolean;
   allWhite?: boolean;
   boldFont?: boolean;
+  redesign?: boolean;
 }) {
   return (
     <Link
       href="/"
-      className={cn(styles.logo, compact && styles.logoExam)}
+      className={cn(styles.logo, compact && styles.logoExam, redesign && styles.redesign)}
       aria-label="MOCK room – Home"
     >
       <span className={cn(styles.text, "logo-text")}>

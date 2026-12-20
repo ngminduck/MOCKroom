@@ -15,6 +15,7 @@ interface ModalProps {
   footer?: ReactNode;
   size?: "sm" | "md" | "lg" | "xl";
   closeOnBackdrop?: boolean;
+  redesign?: boolean;
 }
 
 export function Modal({
@@ -26,6 +27,7 @@ export function Modal({
   footer,
   size = "md",
   closeOnBackdrop = true,
+  redesign = false,
 }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
@@ -54,14 +56,19 @@ export function Modal({
 
   return createPortal(
     <div
-      className={styles.backdrop}
+      className={cn(styles.backdrop, redesign && styles.redesignBackdrop)}
       onMouseDown={(event) => {
         if (closeOnBackdrop && event.target === event.currentTarget) onClose();
       }}
     >
       <div
         ref={panelRef}
-        className={cn(styles.panel, styles[size])}
+        className={cn(
+          styles.panel,
+          styles[size],
+          redesign && styles.redesignPanel,
+          redesign && "ui-scope",
+        )}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}

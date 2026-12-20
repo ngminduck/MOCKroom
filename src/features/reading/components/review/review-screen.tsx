@@ -181,7 +181,7 @@ export function ReviewScreen() {
 
   if (!hydrated) {
     return (
-      <div className={styles.reviewLoading}>
+      <div className={cn(styles.reviewLoading, "ui-scope")}>
         <Loader2 size={24} className={styles.spin} />
         Loading results...
       </div>
@@ -192,7 +192,7 @@ export function ReviewScreen() {
     return (
       <>
         <SiteHeader />
-        <main className={styles.reviewEmpty}>
+        <main className={cn(styles.reviewEmpty, "ui-scope")}>
           <div className={styles.emptyIcon}>
             <ClipboardCheck size={30} />
           </div>
@@ -228,7 +228,7 @@ export function ReviewScreen() {
   return (
     <>
       <SiteHeader />
-      <main className={styles.reviewPage}>
+      <main className={cn(styles.reviewPage, "ui-scope")}>
         <div className={cn("page-shell", showPassage && styles.reviewShellWide)}>
           <div className={styles.topActions}>
             <nav className={styles.breadcrumb} aria-label="Breadcrumb">

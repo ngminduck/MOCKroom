@@ -1367,3 +1367,203 @@
   }
 }
 
+/* IELTS-style redesign overrides --------------------------------------- */
+
+.reviewPage {
+  padding: 16px 0 64px;
+  background: var(--ui-canvas);
+}
+
+.breadcrumb a {
+  color: var(--ui-muted);
+  text-decoration: none;
+}
+
+.breadcrumb a:hover {
+  color: var(--brand-red);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.summary {
+  border-color: var(--ui-line);
+  box-shadow: none;
+}
+
+.summary h1 {
+  letter-spacing: -0.035em;
+}
+
+.summaryKicker {
+  border-color: var(--brand-red-line);
+  background: var(--brand-red-soft);
+  color: var(--brand-red);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.modeNote {
+  border-left-width: 3px;
+}
+
+.scoreStats {
+  border-color: var(--ui-line);
+  background: var(--ui-line);
+}
+
+.scoreStats > div {
+  background: var(--ui-surface-subtle);
+}
+
+.bandBox {
+  border-color: var(--ui-line);
+  background: var(--ui-surface-subtle);
+}
+
+.moduleToggle {
+  border-color: var(--ui-line);
+  background: #ffffff;
+}
+
+.moduleBtnActive {
+  background: var(--ui-ink);
+}
+
+.filterBar {
+  border-color: var(--ui-line);
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 2px 12px rgba(17, 19, 21, 0.05);
+}
+
+.filterTabs button {
+  border-color: var(--ui-line);
+}
+
+.filterActive {
+  border-color: var(--brand-red) !important;
+  background: var(--brand-red) !important;
+}
+
+.passageToggleBtn {
+  border-color: var(--ui-line);
+  color: var(--ui-ink);
+}
+
+.passageToggleBtn:hover {
+  border-color: var(--ui-ink);
+  background: var(--ui-surface-subtle);
+}
+
+.passageToggleActive,
+.passageToggleActive:hover {
+  border-color: var(--ui-ink);
+  background: var(--ui-ink);
+  color: #ffffff;
+}
+
+.passageBlockHead strong {
+  letter-spacing: -0.025em;
+}
+
+.groupHead {
+  border-color: var(--ui-line);
+  border-left: 3px solid var(--brand-red);
+  background: var(--ui-surface-subtle);
+}
+
+.groupHead em {
+  padding: 3px 8px;
+  border-color: var(--ui-line);
+  background: #ffffff;
+  color: var(--ui-ink-soft);
+  font-size: 11px;
+}
+
+.reviewCard {
+  border-color: var(--ui-line);
+  border-left-width: 3px;
+}
+
+.answerBox {
+  border-color: var(--ui-line);
+  background: var(--ui-surface-subtle);
+}
+
+.officialExplanation {
+  border-color: var(--ui-line);
+  border-left: 3px solid var(--ui-ink);
+  background: var(--ui-surface-subtle);
+}
+
+.explanationBox textarea {
+  border-color: var(--ui-line);
+}
+
+.explanationBox textarea:focus {
+  border-color: var(--brand-red);
+  outline-color: var(--brand-red-line);
+}
+
+.noResults {
+  border-color: var(--ui-line);
+  background: var(--ui-surface-subtle);
+}
+
+.bottomActions {
+  border-color: var(--ui-line);
+  background: var(--ui-surface-subtle);
+}
+
+.breakdownCard {
+  border-color: var(--ui-line);
+}
+
+.breakdownTrack {
+  background: var(--ui-line);
+}
+
+.reviewPassagePane {
+  border-color: var(--ui-line);
+}
+
+.reviewPassageHead {
+  border-bottom-color: var(--ui-line);
+  background: var(--ui-surface-subtle);
+}
+
+.reviewPassageTab {
+  border-color: var(--ui-line);
+}
+
+.reviewPassageTabActive {
+  border-color: var(--ui-ink);
+  background: var(--ui-ink);
+}
+
+.reviewNotesBtn {
+  border-color: var(--ui-line);
+}
+
+.reviewNotesBtnActive {
+  border-color: var(--ui-ink);
+  background: var(--ui-surface-subtle);
+  color: var(--ui-ink);
+}
+
+.reviewEmpty {
+  background: var(--ui-canvas);
+}
+
+.emptyIcon {
+  border: 1px solid var(--brand-red-line);
+  background: var(--brand-red-soft);
+  color: var(--brand-red);
+}
+
+@media (min-width: 641px) {
+  .reviewPage {
+    padding: 24px 0 72px;
+  }
+}
+

@@ -196,6 +196,7 @@ export function ReadingPickerModal({
       description={description}
       onClose={onClose}
       size="xl"
+      redesign
       footer={
         <div className={styles.footerBar}>
           <div className={styles.summary} aria-live="polite">

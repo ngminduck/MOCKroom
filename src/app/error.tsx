@@ -17,7 +17,7 @@ export default function ErrorPage({
   }, [error]);
 
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} ui-scope`}>
       <SiteHeader />
       <main className={styles.main}>
         <div className={styles.card}>
