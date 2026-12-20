@@ -61,7 +61,7 @@
   --ui-surface: #ffffff;
   --ui-surface-subtle: #f1f1ee;
   --ui-canvas: #f6f6f4;
-  --font-ui: var(--font-inter), "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-ui: var(--font-home-bold), "Montserrat", "Helvetica Neue", Arial, sans-serif;
 }
 
 /* Non-exam pages opt into this scope so the exam interface stays untouched. */

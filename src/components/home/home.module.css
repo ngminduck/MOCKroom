@@ -71,10 +71,10 @@
   align-items: center;
   color: #ffffff;
   font-family: var(--font-ui);
-  font-size: clamp(2.4rem, 7vw, 90px);
-  font-weight: 800;
-  line-height: 1.04;
-  letter-spacing: -0.04em;
+  font-size: clamp(2.25rem, 7.2vw, 90px);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
   text-wrap: balance;
   text-shadow: 0 2px 24px rgba(8, 10, 18, 0.55);
 }
@@ -105,9 +105,9 @@
   background: #ffffff;
   color: #111318;
   font-family: var(--font-ui);
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 0;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.005em;
   white-space: nowrap;
   box-shadow: 0 10px 26px rgba(10, 14, 20, 0.28);
   transition:

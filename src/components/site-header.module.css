@@ -52,8 +52,8 @@
   padding: 0 14px;
   color: rgba(255, 255, 255, 0.94);
   font-family: var(--font-ui);
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 800;
   letter-spacing: -0.01em;
   white-space: nowrap;
   flex-shrink: 0;
@@ -91,7 +91,7 @@
 
 .active {
   color: #ffffff;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .active::after {
@@ -277,8 +277,8 @@
   background: #ffffff;
   color: var(--brand-red);
   font-family: var(--font-ui);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 800;
   letter-spacing: -0.005em;
   white-space: nowrap;
   flex-shrink: 0;
