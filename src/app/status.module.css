@@ -115,24 +115,27 @@
 }
 
 .action {
-  background: var(--ui-ink);
-  border-color: var(--ui-ink);
-  color: #ffffff;
-  font-weight: 600;
+  border: 2px solid #111318;
+  background: #ffffff;
+  color: #111318;
+  font-weight: 800;
 }
 
 .action:hover {
-  background: #000000;
-  border-color: #000000;
+  border-color: #111318;
+  background: #111318;
+  color: #ffffff;
 }
 
 .secondaryAction {
-  border-color: var(--ui-line-strong);
+  border-color: #111318;
   background: #ffffff;
-  color: var(--ui-ink);
+  color: #111318;
+  font-weight: 700;
 }
 
 .secondaryAction:hover {
-  border-color: var(--ui-ink);
+  border-color: #111318;
   background: var(--ui-surface-subtle);
+  color: #111318;
 }

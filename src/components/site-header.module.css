@@ -272,10 +272,10 @@
   gap: 10px;
   height: 42px;
   padding: 0 20px;
-  border: 1px solid #ffffff;
+  border: 2px solid #111318;
   border-radius: 0;
   background: #ffffff;
-  color: var(--brand-red);
+  color: #111318;
   font-family: var(--font-ui);
   font-size: 16px;
   font-weight: 800;
@@ -290,8 +290,8 @@
 
 .ctaButton:hover,
 .ctaButton:focus-visible {
-  background: var(--ui-ink);
-  border-color: var(--ui-ink);
+  background: #111318;
+  border-color: #ffffff;
   color: #ffffff;
 }
 
@@ -449,19 +449,20 @@
   width: 100%;
   min-height: 46px;
   padding: 0 20px;
-  border: 1px solid var(--brand-red);
+  border: 2px solid #111318;
   border-radius: 0;
-  background: var(--brand-red);
-  color: #ffffff;
+  background: #ffffff;
+  color: #111318;
   font-family: var(--font-ui);
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 800;
 }
 
 .mobileCtaButton:hover,
 .mobileCtaButton:focus-visible {
-  background: var(--brand-red-hover);
-  border-color: var(--brand-red-hover);
+  background: #111318;
+  border-color: #111318;
+  color: #ffffff;
 }
 
 @keyframes fadeBackdrop {
