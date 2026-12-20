@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { UploadScreen } from "@/features/reading/components/upload/upload-screen";
 
@@ -15,10 +14,12 @@ export const metadata: Metadata = {
   },
 };
 
-export default function PracticePage() {
-  return (
-    <Suspense fallback={null}>
-      <UploadScreen />
-    </Suspense>
-  );
+export default async function PracticePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ skill?: string | string[] }>;
+}) {
+  const params = await searchParams;
+  const skill = Array.isArray(params.skill) ? params.skill[0] : params.skill;
+  return <UploadScreen initialSkill={skill} />;
 }

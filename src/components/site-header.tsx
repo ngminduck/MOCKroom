@@ -22,7 +22,6 @@ export function SiteHeader({
   const frameRef = useRef<number | null>(null);
   const pointerRef = useRef({ x: 0, y: 0 });
 
-  const isHome = active === "home";
   const hasActiveExam = useExamStore(
     (state) => state.hydrated && Boolean(state.test) && !state.submittedAt,
   );
@@ -128,12 +127,12 @@ export function SiteHeader({
   return (
     <header
       ref={headerRef}
-      className={cn(styles.header, isHome && styles.headerHome)}
+      className={styles.header}
       onMouseMove={handleHeaderMouseMove}
       onMouseLeave={handleHeaderMouseLeave}
     >
       <div className={cn("page-shell", styles.inner)}>
-        <Logo allWhite boldFont={isHome} />
+        <Logo allWhite boldFont />
 
         <nav className={styles.nav} aria-label="Primary navigation">
           <div

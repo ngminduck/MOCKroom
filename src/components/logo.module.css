@@ -21,9 +21,7 @@
 }
 
 .wordmark {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
+  display: inline-block;
   font-family: "Helvetica Neue", Arial, var(--font-sans);
   line-height: 1;
   white-space: nowrap;
@@ -48,6 +46,7 @@
 }
 
 .labMark {
+  margin-left: 1px;
   color: var(--navy-deep);
   font-family: inherit;
   font-size: 22px;
@@ -65,7 +64,7 @@
 }
 
 .logoExam .examWordmark {
-  gap: 5px;
+  letter-spacing: -0.01em;
 }
 
 .logoExam .ieltsMark {
@@ -73,6 +72,7 @@
 }
 
 .logoExam .labMark {
+  margin-left: 0;
   font-size: 17.5px;
 }
 

@@ -216,7 +216,7 @@ export function ReadingPickerModal({
                 className={cn(styles.timerTab, timerMode === "timed" && styles.timerTabActive)}
                 onClick={() => onTimerModeChange("timed")}
               >
-                <Clock3 size={13} style={{ display: "inline", verticalAlign: "-2px", marginRight: 4 }} />
+                <Clock3 size={13} className={styles.timerIcon} aria-hidden="true" />
                 {selection.length * PASSAGE_MINUTES}m
               </button>
               <button
@@ -349,7 +349,7 @@ export function ReadingPickerModal({
       {busyLabel && (
         <div className={styles.busy} role="status">
           <Loader2 size={16} className={styles.spin} />
-          <span style={{ flex: 1 }}>{busyLabel}</span>
+          <span className={styles.busyText}>{busyLabel}</span>
           {onCancelBusy && (
             <button type="button" className={styles.cancelInlineBtn} onClick={onCancelBusy}>
               Cancel

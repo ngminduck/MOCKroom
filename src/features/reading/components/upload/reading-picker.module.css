@@ -108,6 +108,10 @@
   font-weight: 600;
 }
 
+.busyText {
+  flex: 1;
+}
+
 .limitNote {
   border: 1px solid #f0d9a5;
   background: var(--amber-soft);
@@ -649,6 +653,12 @@
   font-weight: 700;
   white-space: nowrap;
   transition: background 140ms ease, color 140ms ease;
+}
+
+.timerIcon {
+  display: inline;
+  vertical-align: -2px;
+  margin-right: 4px;
 }
 
 .timerTab:hover {

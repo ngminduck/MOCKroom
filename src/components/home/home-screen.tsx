@@ -1,24 +1,28 @@
-import Image from "next/image";
+import { getImageProps } from "next/image";
 import Link from "next/link";
 import { MoveRight } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import styles from "./home.module.css";
 
 export function HomeScreen() {
+  const { props: rawHeroProps } = getImageProps({
+    src: "/assets/hero-nyc-street.webp",
+    alt: "Historic New York street with brick facades and traffic lights at dusk",
+    fill: true,
+    priority: true,
+    sizes: "100vw",
+  });
+  const { style: heroInlineStyle, ...heroImgProps } = rawHeroProps;
+  void heroInlineStyle;
+
   return (
     <div className={styles.pageRoot}>
       <SiteHeader active="home" />
 
       <main className={styles.main}>
         <section className={styles.hero} aria-label="Introduction">
-          <Image
-            src="/assets/hero-nyc-street.webp"
-            alt="Historic New York street with brick facades and traffic lights at dusk"
-            fill
-            priority
-            sizes="100vw"
-            className={styles.heroImage}
-          />
+          {/* eslint-disable-next-line @next/next/no-img-element -- getImageProps avoids inline style attribute blocked by strict CSP */}
+          <img {...heroImgProps} alt={heroImgProps.alt} className={styles.heroImage} />
           <div className={styles.heroScrim} aria-hidden="true" />
 
           <div className={`page-shell ${styles.heroInner}`}>

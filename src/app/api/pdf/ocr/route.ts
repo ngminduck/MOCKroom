@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { MAX_UPLOAD_BYTES, MAX_UPLOAD_MB } from "@/lib/constants";
+import {
+  buildCorsHeaders,
+  isTrustedRequestOrigin,
+  resolveTrustedCorsOrigin,
+} from "@/lib/cors";
 import { getGeminiClient, OCR_MODEL } from "@/lib/gemini";
 import { rateLimit } from "@/lib/rate-limit";
 
@@ -61,25 +66,36 @@ function getClientIp(req: NextRequest): string {
   return req.headers.get("x-real-ip")?.trim() || "unknown";
 }
 
-function isSameOrigin(req: NextRequest): boolean {
-  const origin = req.headers.get("origin");
-  if (!origin) return true;
-
-  const host = req.headers.get("host");
-  if (!host) return false;
-
-  try {
-    return new URL(origin).host === host;
-  } catch {
-    return false;
+export async function OPTIONS(req: NextRequest) {
+  const trustedOrigin = resolveTrustedCorsOrigin(req);
+  if (!trustedOrigin) {
+    return NextResponse.json(
+      { error: "Cross-origin OCR requests are not allowed." },
+      { status: 403, headers: { ...NO_STORE, Vary: "Origin" } },
+    );
   }
+
+  return new NextResponse(null, {
+    status: 204,
+    headers: {
+      ...NO_STORE,
+      "Access-Control-Allow-Origin": trustedOrigin,
+      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Max-Age": "600",
+      Vary: "Origin",
+    },
+  });
 }
 
 export async function POST(req: NextRequest) {
-  if (!isSameOrigin(req)) {
+  const corsHeaders = buildCorsHeaders(req);
+  const responseHeaders = { ...NO_STORE, ...corsHeaders };
+
+  if (!isTrustedRequestOrigin(req)) {
     return NextResponse.json(
       { error: "Cross-origin OCR requests are not allowed." },
-      { status: 403, headers: NO_STORE },
+      { status: 403, headers: responseHeaders },
     );
   }
 
@@ -87,7 +103,7 @@ export async function POST(req: NextRequest) {
   if (Number.isFinite(contentLength) && contentLength > MAX_UPLOAD_BYTES + 1024 * 1024) {
     return NextResponse.json(
       { error: `File exceeds ${MAX_UPLOAD_MB} MB.` },
-      { status: 413, headers: NO_STORE },
+      { status: 413, headers: responseHeaders },
     );
   }
 
@@ -103,7 +119,7 @@ export async function POST(req: NextRequest) {
       },
       {
         status: 429,
-        headers: { ...NO_STORE, "Retry-After": String(limit.retryAfterSeconds) },
+        headers: { ...responseHeaders, "Retry-After": String(limit.retryAfterSeconds) },
       },
     );
   }
@@ -114,7 +130,7 @@ export async function POST(req: NextRequest) {
   } catch {
     return NextResponse.json(
       { error: "Invalid upload payload or file size exceeds the allowed limit." },
-      { status: 400, headers: NO_STORE },
+      { status: 400, headers: responseHeaders },
     );
   }
 
@@ -138,15 +154,21 @@ export async function POST(req: NextRequest) {
       const isPdfMime =
         pdfFile.type === "application/pdf" || pdfFile.name.toLowerCase().endsWith(".pdf");
       if (!isPdfMime) {
-        return NextResponse.json({ error: "Only PDF files are accepted." }, { status: 400 });
+        return NextResponse.json(
+          { error: "Only PDF files are accepted." },
+          { status: 400, headers: responseHeaders },
+        );
       }
       if (pdfFile.size === 0) {
-        return NextResponse.json({ error: "The PDF file is empty." }, { status: 400 });
+        return NextResponse.json(
+          { error: "The PDF file is empty." },
+          { status: 400, headers: responseHeaders },
+        );
       }
       if (pdfFile.size > MAX_UPLOAD_BYTES) {
         return NextResponse.json(
           { error: `File exceeds ${MAX_UPLOAD_MB} MB.` },
-          { status: 413 },
+          { status: 413, headers: responseHeaders },
         );
       }
 
@@ -164,7 +186,7 @@ export async function POST(req: NextRequest) {
       if (imageEntries.length > MAX_BATCH_IMAGES) {
         return NextResponse.json(
           { error: `Each OCR batch accepts up to ${MAX_BATCH_IMAGES} pages.` },
-          { status: 400 },
+          { status: 400, headers: responseHeaders },
         );
       }
 
@@ -174,14 +196,14 @@ export async function POST(req: NextRequest) {
         if (!ALLOWED_IMAGE_TYPES.has(img.type)) {
           return NextResponse.json(
             { error: "Unsupported PDF page image format." },
-            { status: 400 },
+            { status: 400, headers: responseHeaders },
           );
         }
         totalBytes += img.size;
         if (totalBytes > MAX_BATCH_IMAGE_BYTES) {
           return NextResponse.json(
             { error: "Total image size in this OCR batch is too large." },
-            { status: 413 },
+            { status: 413, headers: responseHeaders },
           );
         }
         const bytes = Buffer.from(await img.arrayBuffer());
@@ -203,7 +225,7 @@ export async function POST(req: NextRequest) {
     } else {
       return NextResponse.json(
         { error: "No PDF file or page images found for text recognition." },
-        { status: 400 },
+        { status: 400, headers: responseHeaders },
       );
     }
 
@@ -220,11 +242,11 @@ export async function POST(req: NextRequest) {
     if (!text) {
       return NextResponse.json(
         { error: "The OCR service could not extract text from these pages." },
-        { status: 502 },
+        { status: 502, headers: responseHeaders },
       );
     }
 
-    return NextResponse.json({ text }, { headers: NO_STORE });
+    return NextResponse.json({ text }, { headers: responseHeaders });
   } catch (error) {
     const status = getErrorStatus(error);
     const message = getErrorMessage(error, status);
@@ -237,7 +259,7 @@ export async function POST(req: NextRequest) {
       { error: message },
       {
         status: status === 500 && message.includes("GEMINI_API_KEY") ? 503 : status,
-        headers: NO_STORE,
+        headers: responseHeaders,
       },
     );
   }

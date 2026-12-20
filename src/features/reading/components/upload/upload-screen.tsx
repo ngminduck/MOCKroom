@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   BookOpenCheck,
@@ -82,10 +82,9 @@ function Breadcrumb({ current }: { current?: string }) {
   );
 }
 
-export function UploadScreen() {
+export function UploadScreen({ initialSkill }: { initialSkill?: string } = {}) {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const isReadingView = searchParams.get("skill") === "reading";
+  const isReadingView = initialSkill === "reading";
 
   const hydrated = useExamStore((state) => state.hydrated);
   const currentTest = useExamStore((state) => state.test);
