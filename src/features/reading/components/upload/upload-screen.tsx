@@ -476,6 +476,10 @@ export function UploadScreen({ initialSkill }: { initialSkill?: string } = {}) {
                             onFiles={(files) => void handleFiles(files, false)}
                             disabled={!hydrated}
                           />
+                          <p className={styles.uploadNext}>
+                            <strong>Next:</strong> we&apos;ll detect the passages and questions. You
+                            choose up to 3 readings, then start the timed exam.
+                          </p>
                           {cancelNotice && (
                             <div className={styles.cancelNotice} role="status">
                               <span>{cancelNotice}</span>

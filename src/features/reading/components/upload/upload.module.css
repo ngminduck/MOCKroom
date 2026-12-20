@@ -334,22 +334,22 @@
 
 .heroLayout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 500px;
-  gap: 64px;
+  grid-template-columns: minmax(0, 1fr) 460px;
+  gap: 48px;
   align-items: start;
 }
 
 .heroCopy {
   min-width: 0;
-  padding-top: 8px;
+  padding-top: 4px;
 }
 
 .heroPoints {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  margin: 32px 0 0;
-  padding: 24px 0 0;
+  gap: 12px;
+  margin: 26px 0 0;
+  padding: 20px 0 0;
   border-top: 1px solid var(--hairline);
   list-style: none;
 }
@@ -523,6 +523,19 @@
 .panelFoot a:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.uploadNext {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.uploadNext strong {
+  color: var(--ink);
+  font-weight: 700;
 }
 
 /* Parsing */
@@ -1493,7 +1506,7 @@
 
 @media (max-width: 1080px) {
   .heroLayout {
-    grid-template-columns: minmax(0, 1fr) 440px;
+    grid-template-columns: minmax(0, 1fr) 420px;
     gap: 40px;
   }
 
@@ -1840,6 +1853,16 @@
   color: var(--ui-ink-soft);
 }
 
+.heroCopy .lede {
+  max-width: 58ch;
+  margin-top: 16px;
+  line-height: 1.55;
+}
+
+.heroPoints {
+  border-top-color: var(--ui-line);
+}
+
 .skillCard {
   border-color: var(--ui-line);
   box-shadow: none;
@@ -2076,8 +2099,11 @@
   .practiceSection {
     padding: 28px 0 72px;
   }
+}
 
-  .heroLayout {
-    gap: 72px;
+@media (min-width: 901px) {
+  .heroCopy h1 {
+    font-size: clamp(2.15rem, 3.6vw, 3.25rem);
+    white-space: nowrap;
   }
 }
