@@ -2,9 +2,9 @@
   position: sticky;
   top: 0;
   z-index: 40;
-  border-bottom: 1px solid var(--ui-line);
-  background: #ffffff;
-  color: var(--ui-ink);
+  border-bottom: 1px solid var(--brand-red-hover);
+  background: var(--brand-red);
+  color: #ffffff;
   font-family: var(--font-ui);
   overflow: visible;
 }
@@ -50,7 +50,7 @@
   align-items: center;
   height: 100%;
   padding: 0 14px;
-  color: var(--ui-ink);
+  color: rgba(255, 255, 255, 0.94);
   font-family: var(--font-ui);
   font-size: 15px;
   font-weight: 600;
@@ -67,7 +67,7 @@
   bottom: 0;
   left: 14px;
   height: 2px;
-  background: var(--brand-red);
+  background: #ffffff;
   transform: scaleX(0);
   transform-origin: left center;
   transition: transform 180ms ease;
@@ -80,7 +80,7 @@
 
 .link:hover,
 .linkOpen {
-  color: var(--brand-red);
+  color: #ffffff;
 }
 
 .link:hover::after,
@@ -90,7 +90,7 @@
 }
 
 .active {
-  color: var(--ui-ink);
+  color: #ffffff;
   font-weight: 700;
 }
 
@@ -108,17 +108,17 @@
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: var(--ui-muted);
+  color: rgba(255, 255, 255, 0.8);
   transition: color 140ms ease;
 }
 
 .chevronButton:hover,
 .dropdownTriggerRow:hover .chevronButton {
-  color: var(--brand-red);
+  color: #ffffff;
 }
 
 .chevronButtonOpen {
-  color: var(--brand-red);
+  color: #ffffff;
 }
 
 .chevronButton svg {
@@ -272,10 +272,10 @@
   gap: 10px;
   height: 42px;
   padding: 0 20px;
-  border: 1px solid var(--brand-red);
+  border: 1px solid #ffffff;
   border-radius: 0;
-  background: var(--brand-red);
-  color: #ffffff;
+  background: #ffffff;
+  color: var(--brand-red);
   font-family: var(--font-ui);
   font-size: 14px;
   font-weight: 600;
@@ -290,8 +290,8 @@
 
 .ctaButton:hover,
 .ctaButton:focus-visible {
-  background: var(--brand-red-hover);
-  border-color: var(--brand-red-hover);
+  background: var(--ui-ink);
+  border-color: var(--ui-ink);
   color: #ffffff;
 }
 
@@ -322,10 +322,10 @@
   width: 42px;
   height: 42px;
   padding: 0;
-  border: 1px solid var(--ui-line);
+  border: 1px solid rgba(255, 255, 255, 0.55);
   border-radius: 0;
-  background: #ffffff;
-  color: var(--ui-ink);
+  background: transparent;
+  color: #ffffff;
   flex-shrink: 0;
   transition:
     background 140ms ease,
@@ -334,8 +334,8 @@
 
 .mobileMenuToggle:hover,
 .mobileMenuToggle:focus-visible {
-  border-color: var(--ui-ink);
-  background: var(--ui-surface-subtle);
+  border-color: #ffffff;
+  background: rgba(0, 0, 0, 0.16);
 }
 
 .mobileBackdrop {

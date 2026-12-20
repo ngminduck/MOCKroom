@@ -938,6 +938,7 @@
 /* IELTS-style redesign overrides --------------------------------------- */
 
 .historyPage {
+  padding: 16px 0 64px;
   background: var(--ui-canvas);
 }
 
@@ -1084,11 +1085,11 @@
 
 @media (min-width: 641px) {
   .historyPage {
-    padding: 36px 0 88px;
+    padding: 28px 0 72px;
   }
 
   .pageHead {
-    margin-bottom: 32px;
+    margin-bottom: 28px;
   }
 }
 

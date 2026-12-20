@@ -1370,6 +1370,7 @@
 /* IELTS-style redesign overrides --------------------------------------- */
 
 .reviewPage {
+  padding: 16px 0 64px;
   background: var(--ui-canvas);
 }
 
@@ -1562,7 +1563,7 @@
 
 @media (min-width: 641px) {
   .reviewPage {
-    padding: 32px 0 88px;
+    padding: 24px 0 72px;
   }
 }
 

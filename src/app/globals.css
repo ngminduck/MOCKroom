@@ -59,8 +59,8 @@
   --ui-line-strong: #c4c7cc;
   --ui-hairline: #e7e7e5;
   --ui-surface: #ffffff;
-  --ui-surface-subtle: #f6f6f4;
-  --ui-canvas: #ffffff;
+  --ui-surface-subtle: #f1f1ee;
+  --ui-canvas: #f6f6f4;
   --font-ui: var(--font-inter), "Inter", "Helvetica Neue", Arial, sans-serif;
 }
 

@@ -93,6 +93,11 @@
   color: var(--ui-ink, #17191d);
 }
 
+.redesign .allWhiteMark,
+.redesign .labMarkInverted {
+  color: #ffffff;
+}
+
 @media (max-width: 480px) {
   .ieltsMark {
     font-size: 23px;

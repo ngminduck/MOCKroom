@@ -96,7 +96,7 @@ export function SiteHeader({
   return (
     <header className={cn(styles.header, "ui-scope")}>
       <div className={cn("page-shell", styles.inner)}>
-        <Logo boldFont redesign />
+        <Logo allWhite boldFont redesign />
 
         <nav className={styles.nav} aria-label="Primary navigation">
           <div

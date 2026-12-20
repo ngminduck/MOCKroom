@@ -1807,6 +1807,14 @@
   background: var(--ui-canvas);
 }
 
+.practiceSection {
+  padding: 16px 0 64px;
+}
+
+.breadcrumb {
+  margin-bottom: 20px;
+}
+
 .breadcrumb a {
   color: var(--ui-muted);
   text-decoration: none;
@@ -2066,7 +2074,7 @@
 
 @media (min-width: 641px) {
   .practiceSection {
-    padding: 36px 0 88px;
+    padding: 28px 0 72px;
   }
 
   .heroLayout {
